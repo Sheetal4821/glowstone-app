@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Glowstone — App Specification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fonts-link" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=DM+Serif+Display&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style id="theme-vars">
+:root {
+  --gs-display: 'DM Serif Display';
+  --gs-italic: 'Cormorant Garamond';
+  --gs-body: 'Manrope';
+  --gs-bg: #f5f1e8;
+  --gs-page: #ffffff;
+  --gs-card: #faf6ed;
+  --gs-text: #1a1612;
+  --gs-text-muted: #3d3a35;
+  --gs-text-dim: #6b6358;
+  --gs-accent: #b8935a;
+  --gs-accent-soft: #b8935a;
+  --gs-border: #e8ddc8;
+  --gs-border-soft: #ede5d3;
+}
+html, body { background: var(--gs-bg) !important; }
+body { font-family: var(--gs-body), -apple-system, sans-serif !important; color: var(--gs-text) !important; }
+.page { background: var(--gs-page) !important; box-shadow: 0 20px 60px rgba(120,90,40,0.10), 0 0 0 1px rgba(184,147,90,0.12) !important; color: var(--gs-text) !important; }
+.spec-card, .ms { background: var(--gs-card) !important; border-color: var(--gs-border) !important; color: var(--gs-text) !important; }
+.spec-card { color: var(--gs-text-muted) !important; }
+.spec-card p, .spec-card li { color: var(--gs-text-muted) !important; }
+h1.cover-title, h2.section, h3.screen-title { font-family: var(--gs-display) !important; color: var(--gs-text) !important; }
+h1.cover-title em, h2.section em, h3.screen-title em, .wm em, h4, .eyebrow, .cover .marker { color: var(--gs-accent) !important; }
+.wm { font-family: var(--gs-display) !important; color: var(--gs-text) !important; }
+ul.bullets li::before, ul.checks li::before { background: var(--gs-accent) !important; color: var(--gs-accent) !important; }
+ul.bullets li::before { color: transparent !important; }
+.toc-row { border-bottom-color: var(--gs-border) !important; }
+.toc-row .num { font-family: var(--gs-display) !important; color: var(--gs-accent) !important; }
+.toc-row .name { color: var(--gs-text) !important; }
+.toc-row .name span, .toc-row .pg { color: var(--gs-text-dim) !important; }
+.type-spec .label { color: var(--gs-accent) !important; }
+.type-spec .meta { color: var(--gs-text-dim) !important; }
+.spec-card h4 { color: var(--gs-accent) !important; }
+.page-header { border-bottom-color: var(--gs-border) !important; }
+.page-num { color: var(--gs-text-dim) !important; }
+.page-footer { color: var(--gs-text-dim) !important; }
+.lede { color: var(--gs-text-muted) !important; }
+table.features { color: var(--gs-text) !important; }
+table.features th { background: var(--gs-card) !important; color: var(--gs-accent) !important; border-bottom-color: var(--gs-border) !important; }
+table.features td { border-bottom-color: var(--gs-border) !important; color: var(--gs-text-muted) !important; }
+.tag { background: var(--gs-card) !important; color: var(--gs-text) !important; border: 1px solid var(--gs-border) !important; }
+.tag.dark { background: #1a1612 !important; color: #fff !important; }
+.tag.gold { background: var(--gs-accent) !important; color: #fff !important; }
+.swatch .name { color: var(--gs-text) !important; }
+.swatch .hex { color: var(--gs-text-dim) !important; }
+.phone-frame { background: #1a1612 !important; }
+</style>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #f5f1e8; }
+  body {
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #1a1612;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+  .page {
+    width: 1000px;
+    min-height: 1414px;
+    margin: 30px auto;
+    background: #0e0e0e;
+    padding: 64px 72px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(184,147,90,0.08);
+    page-break-after: always;
+    position: relative;
+    color: #ece7dc;
+  }
+  .page:last-child { page-break-after: auto; }
+
+  /* page chrome */
+  .page-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #2a2419;
+    padding-bottom: 18px; margin-bottom: 38px;
+  }
+  .wm { font-family: 'DM Serif Display'; font-size: 18px; letter-spacing: 0.04em; color: #f5f1e8; }
+  .wm em { font-style: italic; color: #d4ad72; }
+  .page-num { font-size: 11px; letter-spacing: 0.24em; color: #b8af9c; text-transform: uppercase; }
+
+  .page-footer {
+    position: absolute; bottom: 30px; left: 72px; right: 72px;
+    display: flex; justify-content: space-between;
+    font-size: 10px; letter-spacing: 0.18em; color: #9a9182; text-transform: uppercase;
+    padding-top: 14px; border-top: 1px solid #1f1c14;
+  }
+
+  /* type */
+  h1.cover-title { font-family: 'DM Serif Display'; font-size: 78px; line-height: 0.95; letter-spacing: -0.02em; color: #ffffff; }
+  h1.cover-title em { font-style: italic; color: #d4ad72; }
+  .eyebrow { font-size: 10px; letter-spacing: 0.32em; text-transform: uppercase; color: #d4ad72; font-weight: 600; }
+  h2.section { font-family: 'DM Serif Display'; font-size: 38px; line-height: 1.05; margin: 8px 0 14px; color: #ffffff; }
+  h2.section em { font-style: italic; color: #d4ad72; }
+  h3.screen-title { font-family: 'DM Serif Display'; font-size: 32px; line-height: 1; margin-bottom: 4px; color: #ffffff; }
+  h3.screen-title em { font-style: italic; color: #d4ad72; }
+  h4 { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: #d4ad72; font-weight: 700; margin-bottom: 10px; }
+  p { font-size: 14px; line-height: 1.75; color: #ddd5c4; }
+  p.lede { font-size: 17px; line-height: 1.65; color: #ebe5d6; font-weight: 300; }
+
+  /* lists */
+  ul.bullets { list-style: none; }
+  ul.bullets li { padding: 8px 0; padding-left: 22px; position: relative; font-size: 13px; color: #ddd5c4; line-height: 1.7; border-bottom: 1px solid #2e2820; }
+  ul.bullets li:last-child { border-bottom: none; }
+  ul.bullets li::before { content: ''; position: absolute; left: 0; top: 16px; width: 6px; height: 6px; background: #d4ad72; border-radius: 50%; }
+  ul.bullets li b { color: #ffffff; font-weight: 700; }
+
+  ul.checks li { padding: 6px 0 6px 28px; position: relative; font-size: 13px; color: #ddd5c4; }
+  ul.checks li::before { content: '✓'; position: absolute; left: 0; top: 6px; color: #d4ad72; font-weight: 700; }
+
+  /* spec card */
+  .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .spec-card { background: #161310; border: 1px solid #3a3225; padding: 22px 24px; border-radius: 4px; }
+  .spec-card h4 { color: #d4ad72; }
+
+  /* screen layout */
+  .screen-block { display: grid; grid-template-columns: 280px 1fr; gap: 44px; align-items: start; }
+  .screen-block.right-frame { grid-template-columns: 1fr 280px; }
+  .phone-frame {
+    width: 280px; height: 588px;
+    background: #0a0a0a;
+    border-radius: 38px;
+    padding: 8px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.06);
+  }
+  .phone-screen {
+    width: 100%; height: 100%;
+    background: #faf8f5;
+    border-radius: 30px;
+    overflow: hidden;
+    position: relative;
+  }
+  .phone-screen img { width: 100%; height: 100%; object-fit: cover; }
+  .phone-mock {
+    width: 100%; height: 100%; background: #faf8f5;
+    display: flex; flex-direction: column;
+    font-family: 'Manrope';
+  }
+
+  /* features table */
+  table.features { width: 100%; border-collapse: collapse; margin-top: 14px; color: #ebe5d6; }
+  table.features th, table.features td { text-align: left; padding: 12px 14px; font-size: 12px; border-bottom: 1px solid #2a2419; vertical-align: top; }
+  table.features th { background: #161310; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; font-size: 10px; color: #c5bca8; }
+  table.features td b { color: #e5b878; font-weight: 700; }
+  table.features tr:last-child td { border-bottom: none; }
+
+  /* tags */
+  .tag { display: inline-block; padding: 4px 10px; border: 1px solid #3a3225; border-radius: 4px; font-size: 10px; letter-spacing: 0.14em; color: #d4cdb8; text-transform: uppercase; margin-right: 6px; margin-bottom: 6px; background: #1c1812; }
+  .tag.gold { background: #e5b878; color: #0a0a0a; border-color: #e5b878; font-weight: 600; }
+  .tag.dark { background: #f5f1e8; color: #0a0a0a; border-color: #f5f1e8; font-weight: 600; }
+
+  /* color swatches */
+  .swatch-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 16px; }
+  .swatch { text-align: left; }
+  .swatch .chip { width: 100%; height: 80px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; }
+  .swatch .name { font-size: 11px; font-weight: 600; color: #f5f1e8; }
+  .swatch .hex { font-size: 10px; color: #aaa190; letter-spacing: 0.06em; }
+
+  /* type specimens */
+  .type-spec { padding: 18px 0; border-bottom: 1px solid #2e2820; color: #ece7dc; }
+  .type-spec:last-child { border-bottom: none; }
+  .type-spec .label { font-size: 10px; letter-spacing: 0.22em; color: #d4ad72; text-transform: uppercase; margin-bottom: 6px; }
+  .type-spec .meta { font-size: 11px; color: #aaa190; margin-top: 4px; }
+
+  /* TOC */
+  .toc-row { display: flex; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px dotted #2a2419; }
+  .toc-row .num { font-family: 'DM Serif Display'; font-size: 18px; color: #d4ad72; width: 50px; }
+  .toc-row .name { flex: 1; font-size: 15px; color: #f5f1e8; }
+  .toc-row .name span { color: #aaa190; font-weight: 300; margin-left: 8px; font-size: 12px; }
+  .toc-row .pg { font-size: 12px; color: #aaa190; }
+
+  /* Cover */
+  .cover {
+    background: linear-gradient(135deg, #0a0a0a 0%, #161310 100%);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 100px 80px;
+  }
+  .cover .marker { font-size: 11px; letter-spacing: 0.36em; color: #d4ad72; text-transform: uppercase; font-weight: 600; }
+  .cover .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; padding-top: 40px; border-top: 1px solid #2a2419; }
+  .cover .meta-grid .k { font-size: 9px; letter-spacing: 0.24em; text-transform: uppercase; color: #aaa190; margin-bottom: 6px; }
+  .cover .meta-grid .v { font-size: 13px; color: #f5f1e8; }
+
+  /* mock screen elements (lightweight) */
+  .ms { font-size: 10px; }
+  .ms .top { padding: 32px 16px 8px; display: flex; justify-content: space-between; }
+  .ms .greet { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8a8378; }
+  .ms .name { font-family: 'DM Serif Display'; font-size: 18px; margin-top: 2px; }
+  .ms .av { width: 28px; height: 28px; border-radius: 50%; background: #b8935a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; }
+  .ms .hero { margin: 8px 14px; height: 200px; border-radius: 10px; background: #d8cfbf; position: relative; overflow: hidden; }
+  .ms .hero img { width: 100%; height: 100%; object-fit: cover; }
+  .ms .hero .lbl { position: absolute; left: 12px; bottom: 12px; color: #fff; font-family: 'DM Serif Display'; font-size: 16px; line-height: 1; }
+  .ms .hero .lbl em { color: #d4b872; font-style: italic; }
+  .ms .pills { display: flex; gap: 6px; padding: 12px 14px 8px; overflow: hidden; }
+  .ms .pill { padding: 6px 10px; border-radius: 999px; background: #f3efe8; font-size: 9px; letter-spacing: 0.06em; }
+  .ms .pill.on { background: #1a1a1a; color: #fff; }
+  .ms .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 14px; }
+  .ms .card { aspect-ratio: 1; border-radius: 8px; background: #d8cfbf; position: relative; overflow: hidden; }
+  .ms .card img { width: 100%; height: 100%; object-fit: cover; }
+  .ms .nav { position: absolute; bottom: 0; left: 0; right: 0; height: 56px; background: #fff; border-top: 1px solid #ede8de; display: flex; justify-content: space-around; align-items: center; }
+  .ms .nav span { width: 22px; height: 22px; border-radius: 4px; background: #ede8de; }
+  .ms .nav span.on { background: #b8935a; }
+
+  @media print {
+    html, body { background: #f5f1e8; }
+    .page { margin: 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════ PAGE 01 — COVER ════════════ -->
+<section class="page cover" style="background: linear-gradient(180deg, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0.85) 100%), url('assets/imagery/hero-island-calacatta.png') center/cover; padding: 80px 80px;">
+  <div>
+    <div class="marker">App Specification · April 2026</div>
+    <div class="wm" style="margin-top: 10px; font-size: 22px;">GLOW<em>·</em>STONE</div>
+  </div>
+
+  <div>
+    <h1 class="cover-title">The mobile app,<br/><em>in full.</em></h1>
+    <p class="lede" style="margin-top: 30px; max-width: 520px;">A complete pre-build specification of every screen, every feature, every interaction — for client review.</p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:36px;max-width:560px;">
+      <div style="aspect-ratio:1;border-radius:6px;background:url('assets/imagery/hero-kitchen-luminous.png') center/cover;border:1px solid rgba(212,173,114,0.3);"></div>
+      <div style="aspect-ratio:1;border-radius:6px;background:url('assets/imagery/hero-bath-verde.png') center/cover;border:1px solid rgba(212,173,114,0.3);"></div>
+      <div style="aspect-ratio:1;border-radius:6px;background:url('assets/imagery/hero-living-marquina.png') center/cover;border:1px solid rgba(212,173,114,0.3);"></div>
+      <div style="aspect-ratio:1;border-radius:6px;background:url('assets/imagery/hero-floor-frost.png') center/cover;border:1px solid rgba(212,173,114,0.3);"></div>
+    </div>
+  </div>
+
+  <div class="meta-grid">
+    <div><div class="k">Document</div><div class="v">App Specification v1.0</div></div>
+    <div><div class="k">Platforms</div><div class="v">iOS · Android · Web</div></div>
+    <div><div class="k">Audiences</div><div class="v">Homeowner · Architect · Dealer</div></div>
+    <div><div class="k">Status</div><div class="v">Pre-development</div></div>
+  </div>
+</section>
+
+<!-- ════════════ PAGE 02 — TABLE OF CONTENTS ════════════ -->
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">02 · Contents</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:28px;">
+    <div style="aspect-ratio:1;border-radius:4px;background:url('assets/imagery/hero-island-calacatta.png') center/cover;"></div>
+    <div style="aspect-ratio:1;border-radius:4px;background:url('assets/imagery/hero-kitchen-luminous.png') center/cover;"></div>
+    <div style="aspect-ratio:1;border-radius:4px;background:url('assets/imagery/hero-bath-verde.png') center/cover;"></div>
+    <div style="aspect-ratio:1;border-radius:4px;background:url('assets/imagery/hero-living-marquina.png') center/cover;"></div>
+    <div style="aspect-ratio:1;border-radius:4px;background:url('assets/imagery/hero-floor-frost.png') center/cover;"></div>
+    <div style="aspect-ratio:1;border-radius:4px;background:url('assets/imagery/hero-backsplash-statuario.png') center/cover;"></div>
+  </div>
+
+  <div class="eyebrow">Inside this document</div>
+  <h2 class="section">What you'll find</h2>
+  <p class="lede" style="margin-bottom: 36px;">22 customer screens, 12 admin panel pages, full feature matrix, technical foundation.</p>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px;">
+    <div>
+      <h4 style="margin-bottom: 12px;">Part one — Foundations</h4>
+      <div class="toc-row"><span class="num">01</span><span class="name">Cover</span><span class="pg">01</span></div>
+      <div class="toc-row"><span class="num">02</span><span class="name">Contents <span>this page</span></span><span class="pg">02</span></div>
+      <div class="toc-row"><span class="num">03</span><span class="name">Vision & positioning</span><span class="pg">03</span></div>
+      <div class="toc-row"><span class="num">04</span><span class="name">Brand system <span>color · type · grid</span></span><span class="pg">04</span></div>
+      <div class="toc-row"><span class="num">05</span><span class="name">Information architecture</span><span class="pg">05</span></div>
+
+      <h4 style="margin: 36px 0 12px;">Part two — Screens (22)</h4>
+      <div class="toc-row"><span class="num">06</span><span class="name">01 Splash</span><span class="pg">06</span></div>
+      <div class="toc-row"><span class="num">07</span><span class="name">02 Welcome</span><span class="pg">07</span></div>
+      <div class="toc-row"><span class="num">08</span><span class="name">03 Role selection</span><span class="pg">08</span></div>
+      <div class="toc-row"><span class="num">09</span><span class="name">04 Register · Homeowner</span><span class="pg">09</span></div>
+      <div class="toc-row"><span class="num">10</span><span class="name">05 Login</span><span class="pg">10</span></div>
+      <div class="toc-row"><span class="num">11</span><span class="name">06 Home dashboard</span><span class="pg">11</span></div>
+      <div class="toc-row"><span class="num">12</span><span class="name">07 Catalog · Collections</span><span class="pg">12</span></div>
+      <div class="toc-row"><span class="num">13</span><span class="name">08 Series list</span><span class="pg">13</span></div>
+      <div class="toc-row"><span class="num">14</span><span class="name">09 Product grid</span><span class="pg">14</span></div>
+      <div class="toc-row"><span class="num">15</span><span class="name">10 Product detail</span><span class="pg">15</span></div>
+      <div class="toc-row"><span class="num">16</span><span class="name">11 Filter drawer</span><span class="pg">16</span></div>
+    </div>
+
+    <div>
+      <div class="toc-row"><span class="num">17</span><span class="name">12 Quote / sample request</span><span class="pg">17</span></div>
+      <div class="toc-row"><span class="num">18</span><span class="name">13 Project gallery</span><span class="pg">18</span></div>
+      <div class="toc-row"><span class="num">19</span><span class="name">14 Project detail</span><span class="pg">19</span></div>
+      <div class="toc-row"><span class="num">20</span><span class="name">15 Visualizer</span><span class="pg">20</span></div>
+      <div class="toc-row"><span class="num">21</span><span class="name">16 Compare slabs</span><span class="pg">21</span></div>
+      <div class="toc-row"><span class="num">22</span><span class="name">17 Dealer locator</span><span class="pg">22</span></div>
+      <div class="toc-row"><span class="num">23</span><span class="name">18 Care guide</span><span class="pg">23</span></div>
+      <div class="toc-row"><span class="num">24</span><span class="name">19 Catalogs library</span><span class="pg">24</span></div>
+      <div class="toc-row"><span class="num">25</span><span class="name">20 Profile</span><span class="pg">25</span></div>
+      <div class="toc-row"><span class="num">26</span><span class="name">21 Saved projects</span><span class="pg">26</span></div>
+      <div class="toc-row"><span class="num">27</span><span class="name">22 Architect portal</span><span class="pg">27</span></div>
+
+      <h4 style="margin: 36px 0 12px;">Part three — Admin panel</h4>
+      <div class="toc-row"><span class="num">28</span><span class="name">Overview <span>roles · access</span></span><span class="pg">28</span></div>
+      <div class="toc-row"><span class="num">29</span><span class="name">Dashboard</span><span class="pg">29</span></div>
+      <div class="toc-row"><span class="num">30</span><span class="name">Catalog · slab list</span><span class="pg">30</span></div>
+      <div class="toc-row"><span class="num">31</span><span class="name">Add / edit slab</span><span class="pg">31</span></div>
+      <div class="toc-row"><span class="num">32</span><span class="name">Leads &amp; requests</span><span class="pg">32</span></div>
+      <div class="toc-row"><span class="num">33</span><span class="name">KYC approvals</span><span class="pg">33</span></div>
+      <div class="toc-row"><span class="num">34</span><span class="name">Internal quote pricing</span><span class="pg">34</span></div>
+      <div class="toc-row"><span class="num">35</span><span class="name">Project gallery CMS</span><span class="pg">35</span></div>
+      <div class="toc-row"><span class="num">36</span><span class="name">Marketing &amp; content</span><span class="pg">36</span></div>
+      <div class="toc-row"><span class="num">37</span><span class="name">Dealer network</span><span class="pg">37</span></div>
+      <div class="toc-row"><span class="num">38</span><span class="name">Reports &amp; analytics</span><span class="pg">38</span></div>
+      <div class="toc-row"><span class="num">39</span><span class="name">Roles &amp; permissions</span><span class="pg">39</span></div>
+
+      <h4 style="margin: 36px 0 12px;">Part four — Platform</h4>
+      <div class="toc-row"><span class="num">40</span><span class="name">Feature matrix</span><span class="pg">40</span></div>
+      <div class="toc-row"><span class="num">41</span><span class="name">Technical foundation</span><span class="pg">41</span></div>
+      </div>
+  </div>
+
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>© 2026</span></div>
+</section>
+
+<!-- ════════════ PAGE 03 — VISION ════════════ -->
+<section class="page">
+  <div class="page-header"><div class="wm">GLOW<em>·</em>STONE</div><div class="page-num">03 · Vision</div></div>
+
+  <div class="eyebrow">Why this app</div>
+  <h2 class="section">A surface as <em>premium</em> as the stone.</h2>
+  <p class="lede" style="margin-bottom: 24px; max-width: 700px;">Glowstone competes with American Quartz, Arizona Tile, Classic Marble Co. and Etna Quartz. The app needs to feel like a luxury showroom — not a shopping cart.</p>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 32px;">
+    <div style="aspect-ratio:16/10;border-radius:6px;background:url('assets/imagery/hero-kitchen-luminous.png') center/cover;position:relative;overflow:hidden;">
+      <div style="position:absolute;left:10px;bottom:8px;font-family:'DM Serif Display';color:#fff;font-size:13px;line-height:1;">Showroom <em style="color:#d4ad72;">feel</em></div>
+    </div>
+    <div style="aspect-ratio:16/10;border-radius:6px;background:url('assets/imagery/hero-bath-verde.png') center/cover;position:relative;overflow:hidden;">
+      <div style="position:absolute;left:10px;bottom:8px;font-family:'DM Serif Display';color:#fff;font-size:13px;line-height:1;">Editorial <em style="color:#d4ad72;">scale</em></div>
+    </div>
+    <div style="aspect-ratio:16/10;border-radius:6px;background:url('assets/imagery/hero-living-marquina.png') center/cover;position:relative;overflow:hidden;">
+      <div style="position:absolute;left:10px;bottom:8px;font-family:'DM Serif Display';color:#fff;font-size:13px;line-height:1;">Trade <em style="color:#d4ad72;">tools</em></div>
+    </div>
+  </div>
+
+  <div class="spec-grid" style="margin-top: 24px;">
+    <div class="spec-card">
+      <h4>Three audiences, one app</h4>
+      <ul class="checks" style="margin-top: 12px;">
+        <li><b>Homeowners</b> discover surfaces, visualize, request samples</li>
+        <li><b>Architects & Designers</b> save projects, download CAD/BIM, request quotes</li>
+        <li><b>Dealers</b> place orders, track shipments, manage leads</li>
+      </ul>
+    </div>
+    <div class="spec-card">
+      <h4>What success looks like</h4>
+      <ul class="checks" style="margin-top: 12px;">
+        <li>Sample requests up <b>3×</b> in first quarter</li>
+        <li>Architect signups: <b>500+</b> in year one</li>
+        <li>Visualizer engagement: <b>40%</b> of sessions</li>
+        <li>WhatsApp leads through app: <b>~60/day</b></li>
+      </ul>
+    </div>
+  </div>
+
+  <h4 style="margin: 40px 0 14px;">Competitive positioning</h4>
+  <table class="features">
+    <thead><tr><th>Brand</th><th>Strength we borrow</th><th>How Glowstone differs</th></tr></thead>
+    <tbody>
+      <tr><td><b>American Quartz</b></td><td>Clean product-first catalog, slab carousel</td><td>Warmer palette, Indian context, WhatsApp built in</td></tr>
+      <tr><td><b>Arizona Tile</b></td><td>Just Imagine visualizer, side-by-side compare, saved projects</td><td>Mobile-first not desktop-first, simpler UI</td></tr>
+      <tr><td><b>Classic Marble Co (CMC)</b></td><td>Architect portal, project case studies, color browse</td><td>Live dealer chat, sample tracking, multi-language</td></tr>
+      <tr><td><b>Etna Quartz</b></td><td>Technical PDF library, certifications</td><td>In-app care guide, video content</td></tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>03 / 30</span></div>
+</section>
+
+<!-- ════════════ PAGE 04 — BRAND ════════════ -->
+<section class="page">
+  <div class="page-header"><div class="wm">GLOW<em>·</em>STONE</div><div class="page-num">04 · Brand</div></div>
+
+  <div class="eyebrow">The system</div>
+  <h2 class="section">Color & <em>typography</em></h2>
+
+  <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:18px 0 8px;">
+    <div style="aspect-ratio:16/8;border-radius:6px;background:url('assets/imagery/hero-table-marquina.png') center/cover;position:relative;overflow:hidden;">
+      <div style="position:absolute;left:14px;bottom:10px;font-family:'DM Serif Display';color:#fff;font-size:18px;line-height:1;">where light <em style="color:#d4ad72;">meets stone</em></div>
+    </div>
+    <div style="aspect-ratio:8/8;border-radius:6px;background:url('assets/imagery/hero-backsplash-statuario.png') center/cover;"></div>
+    <div style="aspect-ratio:8/8;border-radius:6px;background:url('assets/imagery/hero-floor-frost.png') center/cover;"></div>
+  </div>
+
+  <h4 style="margin: 28px 0 8px;">Palette</h4>
+  <div class="swatch-row">
+    <div class="swatch"><div class="chip" style="background: #ffffff; border: 1px solid #ede8de;"></div><div class="name">Paper</div><div class="hex">#FFFFFF</div></div>
+    <div class="swatch"><div class="chip" style="background: #faf8f5;"></div><div class="name">Cream</div><div class="hex">#FAF8F5</div></div>
+    <div class="swatch"><div class="chip" style="background: #f3eee7;"></div><div class="name">Sand</div><div class="hex">#F3EEE7</div></div>
+    <div class="swatch"><div class="chip" style="background: #b8935a;"></div><div class="name">Gold</div><div class="hex">#B8935A</div></div>
+    <div class="swatch"><div class="chip" style="background: #6b6358;"></div><div class="name">Slate</div><div class="hex">#6B6358</div></div>
+    <div class="swatch"><div class="chip" style="background: #1a1a1a;"></div><div class="name">Ink</div><div class="hex">#1A1A1A</div></div>
+  </div>
+
+  <h4 style="margin: 36px 0 8px;">Typography</h4>
+  <div class="type-spec">
+    <div class="label">Display · DM Serif Display</div>
+    <div style="font-family: 'DM Serif Display'; font-size: 56px; line-height: 1; margin-top: 6px;">Calacatta <em style="color: #b8935a;">Gold</em></div>
+    <div class="meta">Used for hero titles, screen titles, brand wordmark · 32–80px</div>
+  </div>
+  <div class="type-spec">
+    <div class="label">Editorial · Cormorant Garamond Italic</div>
+    <div style="font-family: 'Cormorant Garamond'; font-style: italic; font-size: 36px; margin-top: 6px;">where light meets stone</div>
+    <div class="meta">Used for taglines, italicized accents inside titles · 18–40px</div>
+  </div>
+  <div class="type-spec">
+    <div class="label">UI · Manrope</div>
+    <div style="font-family: 'Manrope'; font-weight: 600; font-size: 22px; margin-top: 6px;">Pure Onyx · 30mm · Polished</div>
+    <div class="meta">All body text, buttons, labels, inputs · 10–22px · Weights 300–700</div>
+  </div>
+
+  <h4 style="margin: 36px 0 8px;">Foundations</h4>
+  <div class="spec-grid">
+    <div class="spec-card">
+      <h4>Spacing</h4>
+      <p style="font-size: 12px;">Base 4px grid · Section padding 24px (mobile) · 64px (desktop) · Card gutters 12px</p>
+    </div>
+    <div class="spec-card">
+      <h4>Radii & shadows</h4>
+      <p style="font-size: 12px;">Cards 12px · Buttons 8px · Pills 999px · Hairline divider #E8E4DD · Soft shadow 0 4px 16px rgba(0,0,0,0.04)</p>
+    </div>
+  </div>
+
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>04 / 30</span></div>
+</section>
+
+<!-- ════════════ PAGE 05 — IA ════════════ -->
+<section class="page">
+  <div class="page-header"><div class="wm">GLOW<em>·</em>STONE</div><div class="page-num">05 · IA</div></div>
+
+  <div class="eyebrow">Information architecture</div>
+  <h2 class="section">How the app is <em>organised</em></h2>
+
+  <p class="lede" style="margin-bottom: 18px;">Five primary tabs, two flow groups, one architect portal that unlocks for verified pros.</p>
+
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px;">
+    <div style="aspect-ratio:3/4;border-radius:6px;background:url('assets/imagery/hero-kitchen-luminous.png') center/cover;position:relative;overflow:hidden;"><div style="position:absolute;left:8px;bottom:6px;color:#fff;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;">Home</div></div>
+    <div style="aspect-ratio:3/4;border-radius:6px;background:url('assets/imagery/hero-island-calacatta.png') center/cover;position:relative;overflow:hidden;"><div style="position:absolute;left:8px;bottom:6px;color:#fff;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;">Catalog</div></div>
+    <div style="aspect-ratio:3/4;border-radius:6px;background:url('assets/imagery/hero-living-marquina.png') center/cover;position:relative;overflow:hidden;"><div style="position:absolute;left:8px;bottom:6px;color:#fff;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;">Visualize</div></div>
+    <div style="aspect-ratio:3/4;border-radius:6px;background:url('assets/imagery/hero-bath-verde.png') center/cover;position:relative;overflow:hidden;"><div style="position:absolute;left:8px;bottom:6px;color:#fff;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;">Dealers</div></div>
+    <div style="aspect-ratio:3/4;border-radius:6px;background:url('assets/imagery/hero-table-marquina.png') center/cover;position:relative;overflow:hidden;"><div style="position:absolute;left:8px;bottom:6px;color:#fff;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;">Profile</div></div>
+  </div>
+
+  <h4 style="margin: 24px 0 12px;">Bottom navigation (5 tabs)</h4>
+  <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;">
+    <div class="spec-card" style="text-align: center;"><h4 style="margin: 0;">Home</h4><p style="font-size: 11px; margin-top: 6px;">Discover, hero carousel, featured</p></div>
+    <div class="spec-card" style="text-align: center;"><h4 style="margin: 0;">Catalog</h4><p style="font-size: 11px; margin-top: 6px;">Collections → Series → Products</p></div>
+    <div class="spec-card" style="text-align: center;"><h4 style="margin: 0;">Visualize</h4><p style="font-size: 11px; margin-top: 6px;">Upload room, place slabs</p></div>
+    <div class="spec-card" style="text-align: center;"><h4 style="margin: 0;">Dealers</h4><p style="font-size: 11px; margin-top: 6px;">Map, locator, contact</p></div>
+    <div class="spec-card" style="text-align: center;"><h4 style="margin: 0;">Profile</h4><p style="font-size: 11px; margin-top: 6px;">Saved, requests, account</p></div>
+  </div>
+
+  <h4 style="margin: 32px 0 12px;">Pre-login flow</h4>
+  <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; flex-wrap: wrap;">
+    <span class="tag dark">Splash</span> <span style="color: #b8935a;">→</span>
+    <span class="tag dark">Welcome</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">Role select</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">Register form</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">OTP verify</span> <span style="color: #b8935a;">→</span>
+    <span class="tag dark">Home</span>
+  </div>
+
+  <h4 style="margin: 32px 0 12px;">Discovery flow</h4>
+  <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; flex-wrap: wrap;">
+    <span class="tag dark">Home</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">Catalog</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">Series</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">Filtered grid</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">Product detail</span> <span style="color: #b8935a;">→</span>
+    <span class="tag gold">Sample request</span>
+  </div>
+
+  <h4 style="margin: 32px 0 12px;">Visualizer flow</h4>
+  <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; flex-wrap: wrap;">
+    <span class="tag dark">Visualize tab</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">Upload photo / pick room</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">Tap surface</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">Pick slab</span> <span style="color: #b8935a;">→</span>
+    <span class="tag">Side-by-side compare</span> <span style="color: #b8935a;">→</span>
+    <span class="tag gold">Save to project</span>
+  </div>
+
+  <h4 style="margin: 32px 0 12px;">Architect / Pro portal (verified accounts)</h4>
+  <ul class="bullets" style="margin-top: 8px;">
+    <li><b>Project folders</b> — name a project, add multiple rooms, pin selected slabs</li>
+    <li><b>Project pricing</b> — quotes generated per-project by BD manager; no public m² rates anywhere</li>
+    <li><b>Tech library</b> — CAD blocks, BIM, NSF / Greenguard certs, technical datasheets</li>
+    <li><b>Order history & invoices</b> downloadable</li>
+    <li><b>Direct line to BD manager</b> via in-app chat</li>
+  </ul>
+
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>05 / 30</span></div>
+</section>
+
+<!-- ════════════ SCREEN PAGES — REUSABLE TEMPLATE ════════════ -->
+<!-- Shared template via JS to keep file maintainable -->
+<div id="screen-pages"></div>
+
+
+<!-- ════════════ ADMIN PANEL SECTION ════════════ -->
+
+<style>
+.laptop {
+  width: 100%; aspect-ratio: 16/10; background: #1a1612;
+  border-radius: 12px 12px 4px 4px; padding: 18px 16px 14px;
+  position: relative; box-shadow: 0 16px 40px rgba(80,60,30,0.18), 0 0 0 1px rgba(184,147,90,0.12);
+}
+.laptop::after {
+  content: ''; position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+  width: 6px; height: 6px; border-radius: 50%; background: #3d3a35;
+}
+.laptop-screen {
+  width: 100%; height: 100%; background: #fff; border-radius: 4px; overflow: hidden;
+  display: flex; font-family: 'Manrope'; color: #1a1612; position: relative;
+}
+.ap-side { width: 22%; background: #1a1612; color: #ddd5c4; padding: 10px 0; font-size: 7px; }
+.ap-side .logo { padding: 4px 12px 10px; font-family: 'DM Serif Display'; font-size: 10px; color: #fff; letter-spacing: 0.06em; }
+.ap-side .logo em { font-style: italic; color: #b8935a; }
+.ap-side .item { padding: 4px 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+.ap-side .item.on { background: rgba(184,147,90,0.16); color: #b8935a; border-left: 2px solid #b8935a; padding-left: 10px; }
+.ap-side .sec { padding: 8px 12px 3px; font-size: 5.5px; letter-spacing: 0.18em; color: #6b6358; }
+.ap-main { flex: 1; padding: 8px 10px; display: flex; flex-direction: column; }
+.ap-topbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid #e8ddc8; }
+.ap-h { font-family: 'DM Serif Display'; font-size: 10px; }
+.ap-h em { color: #b8935a; font-style: italic; }
+.ap-btn { background: #1a1612; color: #fff; padding: 2px 6px; border-radius: 3px; font-size: 6px; letter-spacing: 0.1em; }
+.ap-btn.gold { background: #b8935a; }
+.ap-pill { background: #faf6ed; border: 1px solid #e8ddc8; padding: 1px 5px; border-radius: 99px; font-size: 6px; color: #6b6358; }
+.ap-card { background: #faf6ed; border: 1px solid #e8ddc8; border-radius: 3px; padding: 5px 6px; font-size: 7px; }
+.ap-kpi { display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; margin: 5px 0; }
+.ap-kpi .v { font-family: 'DM Serif Display'; font-size: 11px; }
+.ap-kpi .k { font-size: 5.5px; color: #6b6358; letter-spacing: 0.14em; text-transform: uppercase; }
+.ap-kpi .d { font-size: 5.5px; color: #5a8a5f; margin-top: 1px; }
+.ap-table { font-size: 6.5px; border-collapse: collapse; width: 100%; margin-top: 4px; }
+.ap-table th, .ap-table td { border-bottom: 1px solid #f1ead9; padding: 2px 4px; text-align: left; }
+.ap-table th { background: #faf6ed; color: #6b6358; font-weight: 600; letter-spacing: 0.08em; font-size: 5.5px; text-transform: uppercase; }
+.ap-grid { display: grid; gap: 5px; margin-top: 4px; }
+.ap-thumb { aspect-ratio: 4/3; border-radius: 3px; background-size: cover; background-position: center; }
+.ap-input { border-bottom: 1px solid #e8ddc8; padding: 1px 0; font-size: 6.5px; color: #6b6358; }
+.ap-input .v { color: #1a1612; }
+.ap-status { font-size: 5.5px; padding: 0 4px; border-radius: 99px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+.ap-status.ok { background: #e8f0e6; color: #5a8a5f; }
+.ap-status.pending { background: #fbf2dc; color: #a8731a; }
+.ap-status.new { background: #f1e8da; color: #b8935a; }
+.admin-block { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: start; }
+.admin-block.right-frame { grid-template-columns: 1fr 1.05fr; }
+</style>
+
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">28 · Admin · overview</div>
+  </div>
+  <div class="admin-block right-frame">
+    
+    <div>
+      <div class="eyebrow">Admin · How admin works</div>
+      <h3 class="screen-title">Admin panel · <em>overview</em></h3>
+      <p class="lede" style="margin-top: 14px;">A desktop-only web app for Glowstone staff to manage the customer mobile app. Different team members get different permissions. This page introduces the structure.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>Web only</b> — runs in the browser at admin.glowstone.app. No mobile app for staff.</li><li><b>Role-based access</b> — Super Admin (you), Catalog Manager, Sales / BD, Content Editor, Dealer Coordinator. Each role sees only the modules they need.</li><li><b>Single sign-on</b> — 2-factor auth via OTP. Session times out after 30 min of inactivity.</li><li><b>Audit log</b> — every change is recorded: who changed what, when. Reversible for 30 days.</li><li><b>11 modules</b> covered in the following pages: Dashboard, Catalog, Add/Edit Slab, Leads, KYC, Pricing, Project Gallery, Marketing, Dealers, Reports, Roles.</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>Built on the same backend as the mobile app — single source of truth for catalog, leads, users.</li><li>React + Tailwind for the panel; loads in under 2 seconds.</li><li>Real-time updates via WebSocket (new lead notification appears within seconds).</li><li>Daily DB backups + 30-day point-in-time restore.</li><li>All admin actions over HTTPS with IP allow-listing for sensitive roles.</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">Web-based · no install</span><span class="tag gold">5 admin roles</span><span class="tag gold">Audit log</span><span class="tag gold">Real-time notifications</span><span class="tag gold">2FA login</span><span class="tag gold">Daily backups</span></div>
+    </div>
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="sec">Main</div>
+    <div class="item on">Dashboard</div>
+    <div class="item">Catalog</div>
+    <div class="item">Leads</div>
+    <div class="item">Users</div>
+    <div class="item">Pricing</div>
+    <div class="sec">Content</div>
+    <div class="item">Projects</div>
+    <div class="item">Banners</div>
+    <div class="item">PDFs</div>
+    <div class="sec">Network</div>
+    <div class="item">Dealers</div>
+    <div class="item">Reports</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div><div class="ap-h">Good morning, <em>Anish</em></div><div style="font-size:6px;color:#6b6358;">Tuesday, 14 May 2026</div></div>
+      <div style="display:flex;gap:4px;"><span class="ap-pill">Last 7 days ▾</span><span class="ap-btn gold">+ Add slab</span></div>
+    </div>
+    <div class="ap-kpi">
+      <div class="ap-card"><div class="k">Sample requests</div><div class="v">128</div><div class="d">↑ 22%</div></div>
+      <div class="ap-card"><div class="k">Quote requests</div><div class="v">34</div><div class="d">↑ 8%</div></div>
+      <div class="ap-card"><div class="k">New signups</div><div class="v">412</div><div class="d">↑ 14%</div></div>
+      <div class="ap-card"><div class="k">WhatsApp leads</div><div class="v">87</div><div class="d">↑ 5%</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:5px;flex:1;">
+      <div class="ap-card" style="display:flex;flex-direction:column;padding:6px 7px;">
+        <div style="font-size:6.5px;color:#6b6358;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:3px;">Top slabs · views</div>
+        <div style="display:flex;align-items:flex-end;gap:5px;flex:1;padding-top:4px;">
+          <div style="width:14%;height:80%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+          <div style="width:14%;height:62%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+          <div style="width:14%;height:50%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+          <div style="width:14%;height:40%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+          <div style="width:14%;height:32%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+          <div style="width:14%;height:24%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:5px;color:#6b6358;padding-top:3px;">
+          <span>Luminous</span><span>Marquina</span><span>Perla</span><span>Sage</span><span>Blaze</span><span>Frost</span>
+        </div>
+      </div>
+      <div class="ap-card" style="padding:6px 7px;">
+        <div style="font-size:6.5px;color:#6b6358;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Pending actions</div>
+        <div style="font-size:6.5px;">⚠ 6 architect KYC pending</div>
+        <div style="font-size:6.5px;margin-top:3px;">📦 12 samples to ship</div>
+        <div style="font-size:6.5px;margin-top:3px;">💬 4 dealer chats unread</div>
+        <div style="font-size:6.5px;margin-top:3px;">📑 2 quotes awaiting approval</div>
+      </div>
+    </div>
+  </div></div></div>
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>28 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">29 · Admin · dashboard</div>
+  </div>
+  <div class="admin-block ">
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="sec">Main</div>
+    <div class="item on">Dashboard</div>
+    <div class="item">Catalog</div>
+    <div class="item">Leads</div>
+    <div class="item">Users</div>
+    <div class="item">Pricing</div>
+    <div class="sec">Content</div>
+    <div class="item">Projects</div>
+    <div class="item">Banners</div>
+    <div class="item">PDFs</div>
+    <div class="sec">Network</div>
+    <div class="item">Dealers</div>
+    <div class="item">Reports</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div><div class="ap-h">Good morning, <em>Anish</em></div><div style="font-size:6px;color:#6b6358;">Tuesday, 14 May 2026</div></div>
+      <div style="display:flex;gap:4px;"><span class="ap-pill">Last 7 days ▾</span><span class="ap-btn gold">+ Add slab</span></div>
+    </div>
+    <div class="ap-kpi">
+      <div class="ap-card"><div class="k">Sample requests</div><div class="v">128</div><div class="d">↑ 22%</div></div>
+      <div class="ap-card"><div class="k">Quote requests</div><div class="v">34</div><div class="d">↑ 8%</div></div>
+      <div class="ap-card"><div class="k">New signups</div><div class="v">412</div><div class="d">↑ 14%</div></div>
+      <div class="ap-card"><div class="k">WhatsApp leads</div><div class="v">87</div><div class="d">↑ 5%</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:5px;flex:1;">
+      <div class="ap-card" style="display:flex;flex-direction:column;padding:6px 7px;">
+        <div style="font-size:6.5px;color:#6b6358;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:3px;">Top slabs · views</div>
+        <div style="display:flex;align-items:flex-end;gap:5px;flex:1;padding-top:4px;">
+          <div style="width:14%;height:80%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+          <div style="width:14%;height:62%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+          <div style="width:14%;height:50%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+          <div style="width:14%;height:40%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+          <div style="width:14%;height:32%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+          <div style="width:14%;height:24%;background:linear-gradient(180deg,#b8935a,#d4ad72);border-radius:2px 2px 0 0;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:5px;color:#6b6358;padding-top:3px;">
+          <span>Luminous</span><span>Marquina</span><span>Perla</span><span>Sage</span><span>Blaze</span><span>Frost</span>
+        </div>
+      </div>
+      <div class="ap-card" style="padding:6px 7px;">
+        <div style="font-size:6.5px;color:#6b6358;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:4px;">Pending actions</div>
+        <div style="font-size:6.5px;">⚠ 6 architect KYC pending</div>
+        <div style="font-size:6.5px;margin-top:3px;">📦 12 samples to ship</div>
+        <div style="font-size:6.5px;margin-top:3px;">💬 4 dealer chats unread</div>
+        <div style="font-size:6.5px;margin-top:3px;">📑 2 quotes awaiting approval</div>
+      </div>
+    </div>
+  </div></div></div>
+    <div>
+      <div class="eyebrow">Admin · Daily command center</div>
+      <h3 class="screen-title">Dashboard</h3>
+      <p class="lede" style="margin-top: 14px;">The first screen after login. Shows the numbers and actions that matter for the day. Tuned per role — sales sees leads, catalog manager sees stock alerts.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>4 KPI cards</b> — Sample requests, Quote requests, New signups, WhatsApp leads (with % change vs last period)</li><li><b>Top slabs chart</b> — most-viewed surfaces over the period</li><li><b>Pending actions panel</b> — KYC waiting, samples to ship, unread chats, quote approvals</li><li><b>Date filter</b> — Last 7 / 30 / 90 days · custom range</li><li><b>Quick add</b> — gold button top-right to add a new slab without navigating</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>KPIs cached on the server, refresh every 5 min</li><li>Charts use Recharts or Chart.js</li><li>Pending actions are live — click takes you to the right module</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">Real-time KPIs</span><span class="tag gold">Pending-actions inbox</span><span class="tag gold">Top slabs chart</span><span class="tag gold">Quick add</span><span class="tag gold">Date filter</span><span class="tag gold">Per-role view</span></div>
+    </div>
+    
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>29 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">30 · Admin · catalog-list</div>
+  </div>
+  <div class="admin-block right-frame">
+    
+    <div>
+      <div class="eyebrow">Admin · All 46 surfaces</div>
+      <h3 class="screen-title">Catalog · <em>slab list</em></h3>
+      <p class="lede" style="margin-top: 14px;">Every quartz surface you sell, in one searchable table. Catalog Manager spends most of their time here.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>Searchable table</b> — name, code, collection, stock in m², price per m², status (Active / New / Out of stock / Discontinued)</li><li><b>Collection filter pills</b> — All / Signature / Atelier / Heritage / Contemporary</li><li><b>Inline thumbnails</b> — see the slab without opening the detail page</li><li><b>Row actions menu</b> (···) — Edit · Duplicate · Mark out of stock · Archive · Print barcode</li><li><b>Bulk select</b> — change status or price across multiple slabs at once</li><li><b>CSV export / import</b> for bulk price updates</li><li><b>+ Add slab</b> button opens the form on the next page</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>Virtualized table — handles 500+ slabs smoothly</li><li>Inline status toggle (active/inactive) saves immediately</li><li>Image lightbox on thumbnail click</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">Searchable table</span><span class="tag gold">Filter by collection</span><span class="tag gold">Bulk operations</span><span class="tag gold">CSV import/export</span><span class="tag gold">Inline edit</span><span class="tag gold">Status badges</span></div>
+    </div>
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="sec">Main</div>
+    <div class="item">Dashboard</div>
+    <div class="item on">Catalog</div>
+    <div class="item">Leads</div>
+    <div class="item">Users</div>
+    <div class="item">Pricing</div>
+    <div class="sec">Content</div>
+    <div class="item">Projects</div>
+    <div class="item">Banners</div>
+    <div class="item">PDFs</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div class="ap-h">Catalog · <em>46 surfaces</em></div>
+      <div style="display:flex;gap:4px;"><span class="ap-pill">Filter ▾</span><span class="ap-pill">Sort ▾</span><span class="ap-btn gold">+ Add slab</span></div>
+    </div>
+    <div style="display:flex;gap:4px;padding:5px 0;">
+      <span class="ap-pill" style="background:#1a1612;color:#fff;border-color:#1a1612;">All · 46</span>
+      <span class="ap-pill">Signature · 14</span>
+      <span class="ap-pill">Atelier · 12</span>
+      <span class="ap-pill">Heritage · 10</span>
+      <span class="ap-pill">Contemporary · 10</span>
+    </div>
+    <table class="ap-table">
+      <thead><tr><th></th><th>Slab</th><th>Code</th><th>Collection</th><th>Stock</th><th>Internal cost</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><div style="width:14px;height:14px;border-radius:2px;background:url('assets/collections/luminous-gold-slab.jpg') center/cover;"></div></td><td>Luminous Gold</td><td>GS-201</td><td>Signature</td><td>240 m²</td><td>₹8,500</td><td><span class="ap-status ok">Active</span></td><td>···</td></tr>
+        <tr><td><div style="width:14px;height:14px;border-radius:2px;background:url('assets/collections/marquina-noir-slab.jpg') center/cover;"></div></td><td>Marquina Noir</td><td>GS-104</td><td>Signature</td><td>180 m²</td><td>₹9,200</td><td><span class="ap-status ok">Active</span></td><td>···</td></tr>
+        <tr><td><div style="width:14px;height:14px;border-radius:2px;background:url('assets/collections/perla-venata-slab.jpg') center/cover;"></div></td><td>Perla Venata</td><td>GS-156</td><td>Atelier</td><td>96 m²</td><td>₹7,200</td><td><span class="ap-status ok">Active</span></td><td>···</td></tr>
+        <tr><td><div style="width:14px;height:14px;border-radius:2px;background:url('assets/collections/sage-slab.jpg') center/cover;"></div></td><td>Sage</td><td>GS-318</td><td>Atelier</td><td>42 m²</td><td>₹8,800</td><td><span class="ap-status new">New</span></td><td>···</td></tr>
+        <tr><td><div style="width:14px;height:14px;border-radius:2px;background:url('assets/collections/blaze-slab.jpg') center/cover;"></div></td><td>Blaze</td><td>GS-422</td><td>Heritage</td><td>0 m²</td><td>₹9,800</td><td><span class="ap-status pending">Out of stock</span></td><td>···</td></tr>
+        <tr><td><div style="width:14px;height:14px;border-radius:2px;background:url('assets/collections/narina-grey-slab.png') center/cover;"></div></td><td>Narina Grey</td><td>GS-088</td><td>Contemporary</td><td>312 m²</td><td>₹6,400</td><td><span class="ap-status ok">Active</span></td><td>···</td></tr>
+      </tbody>
+    </table>
+  </div></div></div>
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>30 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">31 · Admin · add-slab</div>
+  </div>
+  <div class="admin-block ">
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="sec">Main</div>
+    <div class="item">Dashboard</div>
+    <div class="item on">Catalog</div>
+    <div class="item">Leads</div>
+    <div class="item">Users</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div><div style="font-size:6px;color:#6b6358;">Catalog › New surface</div><div class="ap-h"><em>Add</em> a slab</div></div>
+      <div style="display:flex;gap:4px;"><span class="ap-pill">Save draft</span><span class="ap-btn gold">Publish</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:7px;padding-top:5px;flex:1;">
+      <div>
+        <div style="font-size:5.5px;color:#b8935a;letter-spacing:0.16em;text-transform:uppercase;margin-bottom:3px;">Images · 6 required</div>
+        <div class="ap-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="ap-thumb" style="background-image:url('assets/collections/luminous-gold-slab.jpg');"></div>
+          <div class="ap-thumb" style="background-image:url('assets/collections/luminous-gold-render.png');"></div>
+          <div class="ap-thumb" style="background-image:url('assets/imagery/hero-kitchen-luminous.png');"></div>
+          <div class="ap-thumb" style="background-image:url('assets/imagery/hero-island-calacatta.png');"></div>
+          <div class="ap-thumb" style="background-image:url('assets/imagery/hero-backsplash-statuario.png');"></div>
+          <div class="ap-thumb" style="background:#faf6ed;border:1px dashed #b8935a;display:flex;align-items:center;justify-content:center;color:#b8935a;font-size:7px;">＋ Upload</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div class="ap-input"><div style="font-size:5px;letter-spacing:0.18em;color:#6b6358;text-transform:uppercase;">Name</div><div class="v">Luminous Gold</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+          <div class="ap-input"><div style="font-size:5px;letter-spacing:0.18em;color:#6b6358;text-transform:uppercase;">Code</div><div class="v">GS-201</div></div>
+          <div class="ap-input"><div style="font-size:5px;letter-spacing:0.18em;color:#6b6358;text-transform:uppercase;">Collection</div><div class="v">Signature ▾</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+          <div class="ap-input"><div style="font-size:5px;letter-spacing:0.18em;color:#6b6358;text-transform:uppercase;">Thickness</div><div class="v">12 · 18 · 20 · 30 mm</div></div>
+          <div class="ap-input"><div style="font-size:5px;letter-spacing:0.18em;color:#6b6358;text-transform:uppercase;">Finish</div><div class="v">Polished, Honed +3</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+          <div class="ap-input"><div style="font-size:5px;letter-spacing:0.18em;color:#6b6358;text-transform:uppercase;">Size</div><div class="v">3200 × 1600 mm</div></div>
+          <div class="ap-input"><div style="font-size:5px;letter-spacing:0.18em;color:#6b6358;text-transform:uppercase;">Internal cost</div><div class="v">₹ 8,500</div></div>
+        </div>
+        <div class="ap-input"><div style="font-size:5px;letter-spacing:0.18em;color:#6b6358;text-transform:uppercase;">Story</div><div class="v" style="font-size:6px;color:#6b6358;line-height:1.4;">Sun on stone — gold veining drawn through warm cream…</div></div>
+        <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:2px;">
+          <span class="ap-pill">NSF</span><span class="ap-pill">Greenguard</span><span class="ap-pill">ISO 9001</span><span class="ap-pill">BIS</span>
+        </div>
+      </div>
+    </div>
+  </div></div></div>
+    <div>
+      <div class="eyebrow">Admin · Onboard a new surface</div>
+      <h3 class="screen-title">Add / edit a <em>slab</em></h3>
+      <p class="lede" style="margin-top: 14px;">Where you bring a new quartz surface into the app. 16 specification fields plus 6 images. Save as draft to come back later, or publish to go live on the mobile app immediately.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>6 image slots</b> — slab close-up (required), studio render, kitchen application, vanity, backsplash, bookmatch detail. Drag to reorder. PNG/JPG up to 10 MB.</li><li><b>Basic info</b> — Name, Code (auto-prefilled GS-XXX), Collection dropdown, Series</li><li><b>Available variants</b> — Thickness (multi-select 12/18/20/30mm), Finish (multi-select Polished/Honed/Matte/Leathered/Brushed), Slab sizes (multi)</li><li><b>Pricing</b> — Public price per m² + auto-calculated tier prices</li><li><b>Story / About</b> — 3 rich-text blocks (Story · Origin · Character)</li><li><b>Use cases</b> — toggle chips: Kitchen / Vanity / Backsplash / Wall / Floor</li><li><b>Certifications</b> — NSF / Greenguard / ISO / BIS (multi-select)</li><li><b>Stock</b> — current m² available, location warehouse</li><li><b>Save draft</b> · <b>Publish</b> · <b>Schedule publish</b> (set a date when this goes live)</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>Auto-save every 30 seconds while editing</li><li>Image compression done client-side before upload</li><li>Datasheet PDF auto-generated from spec fields on publish</li><li>Slab page deep-link generated: glowstone.app/p/slab-code</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">6-image manager</span><span class="tag gold">16 spec fields</span><span class="tag gold">3-part Story editor</span><span class="tag gold">Auto-save drafts</span><span class="tag gold">Scheduled publish</span><span class="tag gold">Auto datasheet PDF</span></div>
+    </div>
+    
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>31 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">32 · Admin · leads</div>
+  </div>
+  <div class="admin-block right-frame">
+    
+    <div>
+      <div class="eyebrow">Admin · Sample & quote inbox</div>
+      <h3 class="screen-title">Leads &amp; <em>requests</em></h3>
+      <p class="lede" style="margin-top: 14px;">Every sample and quote request from the mobile app lands here. Route to the right dealer, track status, send WhatsApp updates without leaving the panel.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>Status tabs</b> — New (unassigned) · Routed · Shipped · Delivered (closed)</li><li><b>Table</b> — Date · Customer · Role · Slab(s) · City · Dealer · Status</li><li><b>One-click route</b> — click a row → side panel opens → pick nearest dealer → auto-WhatsApp customer with confirmation</li><li><b>Quote requests</b> show attached BOM file (PDF / DWG / JPG) inline</li><li><b>Filters</b> — by city, slab, role, dealer, date range</li><li><b>Export CSV</b> for weekly reports</li><li><b>Bulk actions</b> — mark multiple as shipped at once</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>New leads appear in real time via WebSocket (with desktop notification)</li><li>WhatsApp Business API integration — message templates pre-approved</li><li>Dealer auto-suggestion by pincode + slab stock + tier</li><li>Lead aging — flagged red if not actioned in 24 hours</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">Status pipeline</span><span class="tag gold">One-click dealer routing</span><span class="tag gold">WhatsApp from panel</span><span class="tag gold">BOM file preview</span><span class="tag gold">Lead aging alerts</span><span class="tag gold">CSV export</span></div>
+    </div>
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="sec">Main</div>
+    <div class="item">Dashboard</div>
+    <div class="item">Catalog</div>
+    <div class="item on">Leads</div>
+    <div class="item">Users</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div class="ap-h">Sample &amp; Quote <em>requests</em></div>
+      <div style="display:flex;gap:4px;"><span class="ap-pill">All · 128</span><span class="ap-pill">This week ▾</span><span class="ap-pill">Export CSV</span></div>
+    </div>
+    <div style="display:flex;gap:4px;padding:4px 0;">
+      <span class="ap-pill" style="background:#1a1612;color:#fff;border-color:#1a1612;">New · 18</span>
+      <span class="ap-pill">Routed · 42</span>
+      <span class="ap-pill">Shipped · 51</span>
+      <span class="ap-pill">Delivered · 17</span>
+    </div>
+    <table class="ap-table">
+      <thead><tr><th>Date</th><th>Customer</th><th>Role</th><th>Slab</th><th>City</th><th>Dealer</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>14 May</td><td>Priya Sharma</td><td>Homeowner</td><td>Luminous Gold</td><td>Mumbai</td><td>—</td><td><span class="ap-status new">New</span></td></tr>
+        <tr><td>14 May</td><td>Studio Lotus</td><td>Architect</td><td>Marquina Noir × 4</td><td>New Delhi</td><td>Atlas Quartz</td><td><span class="ap-status pending">Routed</span></td></tr>
+        <tr><td>13 May</td><td>Karan Mehra</td><td>Homeowner</td><td>Perla Venata</td><td>Bangalore</td><td>Studio Silka</td><td><span class="ap-status ok">Shipped</span></td></tr>
+        <tr><td>13 May</td><td>Avani Builders</td><td>Contractor</td><td>Sage × 12</td><td>Pune</td><td>—</td><td><span class="ap-status new">New</span></td></tr>
+        <tr><td>12 May</td><td>Nikhil Rao</td><td>Architect</td><td>Blaze, Frost</td><td>Hyderabad</td><td>Prism Surfaces</td><td><span class="ap-status ok">Delivered</span></td></tr>
+        <tr><td>12 May</td><td>Mehra Stoneworks</td><td>Dealer</td><td>Narina Grey × 24</td><td>Gurugram</td><td>Direct</td><td><span class="ap-status pending">Routed</span></td></tr>
+        <tr><td>11 May</td><td>Ananya Iyer</td><td>Homeowner</td><td>Luminous Gold</td><td>Chennai</td><td>—</td><td><span class="ap-status new">New</span></td></tr>
+      </tbody>
+    </table>
+  </div></div></div>
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>32 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">33 · Admin · kyc</div>
+  </div>
+  <div class="admin-block ">
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="item">Dashboard</div>
+    <div class="item">Catalog</div>
+    <div class="item">Leads</div>
+    <div class="item on">Users · KYC</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div class="ap-h">KYC <em>approvals</em></div>
+      <div style="display:flex;gap:4px;"><span class="ap-pill">6 pending</span><span class="ap-pill">All ▾</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;padding-top:5px;">
+      <div class="ap-card">
+        <div style="display:flex;gap:5px;align-items:flex-start;">
+          <div style="width:24px;height:24px;border-radius:50%;background:#b8935a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;">SL</div>
+          <div style="flex:1;">
+            <div style="font-size:7.5px;font-weight:600;">Studio Lotus</div>
+            <div style="font-size:5.5px;color:#6b6358;letter-spacing:0.12em;">ARCHITECT · NEW DELHI</div>
+            <div style="font-size:6px;color:#6b6358;margin-top:2px;">IIA · 24-87 · GST 07AAFCS1234</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:5px;">
+          <span class="ap-pill">View docs</span>
+          <span class="ap-btn gold" style="font-size:5.5px;">Approve</span>
+          <span class="ap-btn" style="background:#a8731a;font-size:5.5px;">Reject</span>
+        </div>
+      </div>
+      <div class="ap-card">
+        <div style="display:flex;gap:5px;align-items:flex-start;">
+          <div style="width:24px;height:24px;border-radius:50%;background:#1a1612;color:#fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;">NA</div>
+          <div style="flex:1;">
+            <div style="font-size:7.5px;font-weight:600;">Nikhil Arora Design</div>
+            <div style="font-size:5.5px;color:#6b6358;letter-spacing:0.12em;">DESIGNER · MUMBAI</div>
+            <div style="font-size:6px;color:#6b6358;margin-top:2px;">Aadhar verified · IIID member</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:5px;">
+          <span class="ap-pill">View docs</span>
+          <span class="ap-btn gold" style="font-size:5.5px;">Approve</span>
+        </div>
+      </div>
+      <div class="ap-card">
+        <div style="display:flex;gap:5px;align-items:flex-start;">
+          <div style="width:24px;height:24px;border-radius:50%;background:#5a8a5f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;">AS</div>
+          <div style="flex:1;">
+            <div style="font-size:7.5px;font-weight:600;">Atlas Stoneworks</div>
+            <div style="font-size:5.5px;color:#6b6358;letter-spacing:0.12em;">DEALER · GURUGRAM</div>
+            <div style="font-size:6px;color:#6b6358;margin-top:2px;">GST 06AAFAS9912 · Carries Kajaria, Somany</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:5px;">
+          <span class="ap-pill">View docs</span>
+          <span class="ap-btn gold" style="font-size:5.5px;">Approve · Tier 2</span>
+        </div>
+      </div>
+      <div class="ap-card">
+        <div style="display:flex;gap:5px;align-items:flex-start;">
+          <div style="width:24px;height:24px;border-radius:50%;background:#a8731a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;">RT</div>
+          <div style="flex:1;">
+            <div style="font-size:7.5px;font-weight:600;">Ravi Tilawat Co</div>
+            <div style="font-size:5.5px;color:#6b6358;letter-spacing:0.12em;">DEALER · AHMEDABAD</div>
+            <div style="font-size:6px;color:#6b6358;margin-top:2px;">⚠ GST mismatch · Awaiting clarification</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div></div>
+    <div>
+      <div class="eyebrow">Admin · Trade account approval</div>
+      <h3 class="screen-title">KYC <em>approvals</em></h3>
+      <p class="lede" style="margin-top: 14px;">Architects and dealers upload documents in the mobile app. You verify them here. Once approved, they get access to the architect portal — project folders, tech library, direct chat with BD manager.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>Pending queue</b> at the top — usually 4–10 at a time</li><li><b>Card per application</b> — name, firm, role, location, uploaded documents (Aadhar / GST / IIA membership / Trade license / Past invoices)</li><li><b>Document preview</b> in a side panel — zoom, download</li><li><b>Three actions</b> — Approve (with tier assignment) · Reject (with reason) · Request more info (sends WhatsApp/email to applicant)</li><li><b>Approval assigns a tier</b> — Tier 1 / 2 / 3 — controls discount %</li><li><b>Audit log</b> — every approval traced to the admin who approved it</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>OCR auto-extracts GST number for verification against govt portal</li><li>PAN/GST validation API call before approval is allowed</li><li>Approved users get push notification + WhatsApp confirming trade access</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">Document viewer</span><span class="tag gold">3 decision states</span><span class="tag gold">Tier assignment on approval</span><span class="tag gold">OCR pre-fill</span><span class="tag gold">GST validation</span><span class="tag gold">Audit trail</span></div>
+    </div>
+    
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>33 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">34 · Admin · quote pricing</div>
+  </div>
+  <div class="admin-block right-frame">
+    
+    <div>
+      <div class="eyebrow">Admin · Internal quote builder (never shown to users)</div>
+      <h3 class="screen-title">Internal <em>quote pricing</em></h3>
+      <p class="lede" style="margin-top: 14px;"><b>This is internal only — no prices are ever shown to homeowners, architects, or dealers in the app.</b> The BD team uses this screen to build quotes when a customer requests one. Three internal cost bands let you generate consistent quotes across project sizes.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>Tier overview cards</b> — Tier 1 (Starter, 12%), Tier 2 (Studio, 18%), Tier 3 (Key Account, 25%) — with member counts</li><li><b>Pricing table</b> — every slab × thickness × finish combination, with public price + auto-computed tier prices</li><li><b>Region overrides</b> — different pricing for North / South / East / West</li><li><b>Promotional pricing</b> — set a temporary discount with start + end dates</li><li><b>Bulk update</b> — increase all Signature slabs by 8% with one action</li><li><b>Pricing history</b> — see every change and who made it</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>Only Super Admin can edit pricing — others have view-only</li><li>Changes propagate to the app within 60 seconds</li><li>Tier discount is a formula stored once — change the % and all slabs update</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">3 trade tiers</span><span class="tag gold">Region-based pricing</span><span class="tag gold">Promotional pricing</span><span class="tag gold">Bulk update</span><span class="tag gold">Pricing history</span><span class="tag gold">Permission-locked</span></div>
+    </div>
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="item">Dashboard</div>
+    <div class="item">Catalog</div>
+    <div class="item">Leads</div>
+    <div class="item">Users</div>
+    <div class="item on">Pricing</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div class="ap-h">Pricing &amp; <em>trade tiers</em></div>
+      <div style="display:flex;gap:4px;"><span class="ap-pill">Region ▾</span><span class="ap-btn gold">Bulk update</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px 0;">
+      <div class="ap-card"><div style="font-size:5.5px;color:#6b6358;letter-spacing:0.14em;">TIER 1 · STARTER</div><div style="font-family:'DM Serif Display';font-size:13px;margin-top:2px;">12<span style="font-size:8px;">%</span></div><div style="font-size:6px;color:#6b6358;">142 architects · 28 dealers</div></div>
+      <div class="ap-card" style="border:1px solid #b8935a;"><div style="font-size:5.5px;color:#b8935a;letter-spacing:0.14em;">TIER 2 · STUDIO</div><div style="font-family:'DM Serif Display';font-size:13px;margin-top:2px;">18<span style="font-size:8px;">%</span></div><div style="font-size:6px;color:#6b6358;">86 architects · 14 dealers</div></div>
+      <div class="ap-card"><div style="font-size:5.5px;color:#6b6358;letter-spacing:0.14em;">TIER 3 · KEY ACCOUNT</div><div style="font-family:'DM Serif Display';font-size:13px;margin-top:2px;">25<span style="font-size:8px;">%</span></div><div style="font-size:6px;color:#6b6358;">12 firms · invite only</div></div>
+    </div>
+    <table class="ap-table">
+      <thead><tr><th>Slab</th><th>Public</th><th>Tier 1</th><th>Tier 2</th><th>Tier 3</th><th>Region</th></tr></thead>
+      <tbody>
+        <tr><td>Luminous Gold · 20mm</td><td>₹8,500</td><td>₹7,480</td><td>₹6,970</td><td>₹6,375</td><td>All India</td></tr>
+        <tr><td>Marquina Noir · 20mm</td><td>₹9,200</td><td>₹8,096</td><td>₹7,544</td><td>₹6,900</td><td>All India</td></tr>
+        <tr><td>Perla Venata · 20mm</td><td>₹7,200</td><td>₹6,336</td><td>₹5,904</td><td>₹5,400</td><td>All India</td></tr>
+        <tr><td>Sage · 20mm</td><td>₹8,800</td><td>₹7,744</td><td>₹7,216</td><td>₹6,600</td><td>South only</td></tr>
+        <tr><td>Blaze · 20mm</td><td>₹9,800</td><td>₹8,624</td><td>₹8,036</td><td>₹7,350</td><td>All India</td></tr>
+      </tbody>
+    </table>
+  </div></div></div>
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>34 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">35 · Admin · projects</div>
+  </div>
+  <div class="admin-block ">
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="item">Dashboard</div>
+    <div class="item">Catalog</div>
+    <div class="sec">Content</div>
+    <div class="item on">Projects</div>
+    <div class="item">Banners</div>
+    <div class="item">PDFs</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div class="ap-h">Project <em>gallery</em></div>
+      <div style="display:flex;gap:4px;"><span class="ap-pill">All · 24</span><span class="ap-btn gold">+ Add project</span></div>
+    </div>
+    <div style="display:flex;gap:4px;padding:4px 0;">
+      <span class="ap-pill" style="background:#1a1612;color:#fff;border-color:#1a1612;">All</span>
+      <span class="ap-pill">Hotel · 6</span><span class="ap-pill">Residence · 12</span><span class="ap-pill">Commercial · 4</span><span class="ap-pill">Hospitality · 2</span>
+    </div>
+    <div class="ap-grid" style="grid-template-columns:repeat(4,1fr);">
+      <div><div class="ap-thumb" style="background-image:url('assets/imagery/hero-kitchen-luminous.png');"></div><div style="font-size:6.5px;margin-top:2px;font-weight:600;">Bandra Apartment</div><div style="font-size:5.5px;color:#6b6358;letter-spacing:0.1em;">MUMBAI · 2024</div></div>
+      <div><div class="ap-thumb" style="background-image:url('assets/imagery/hero-bath-verde.png');"></div><div style="font-size:6.5px;margin-top:2px;font-weight:600;">Goa Villa</div><div style="font-size:5.5px;color:#6b6358;letter-spacing:0.1em;">GOA · 2025</div></div>
+      <div><div class="ap-thumb" style="background-image:url('assets/imagery/hero-living-marquina.png');"></div><div style="font-size:6.5px;margin-top:2px;font-weight:600;">The Lodhi Suites</div><div style="font-size:5.5px;color:#6b6358;letter-spacing:0.1em;">NEW DELHI · 2024</div></div>
+      <div><div class="ap-thumb" style="background-image:url('assets/imagery/hero-island-calacatta.png');"></div><div style="font-size:6.5px;margin-top:2px;font-weight:600;">Office Tower Pune</div><div style="font-size:5.5px;color:#6b6358;letter-spacing:0.1em;">PUNE · 2025</div></div>
+      <div><div class="ap-thumb" style="background-image:url('assets/imagery/hero-backsplash-statuario.png');"></div><div style="font-size:6.5px;margin-top:2px;font-weight:600;">Café Estación</div><div style="font-size:5.5px;color:#6b6358;letter-spacing:0.1em;">BANGALORE · 2024</div></div>
+      <div><div class="ap-thumb" style="background-image:url('assets/imagery/hero-floor-frost.png');"></div><div style="font-size:6.5px;margin-top:2px;font-weight:600;">Spa Retreat</div><div style="font-size:5.5px;color:#6b6358;letter-spacing:0.1em;">UDAIPUR · 2025</div></div>
+      <div><div class="ap-thumb" style="background-image:url('assets/imagery/hero-table-marquina.png');"></div><div style="font-size:6.5px;margin-top:2px;font-weight:600;">Penthouse Worli</div><div style="font-size:5.5px;color:#6b6358;letter-spacing:0.1em;">MUMBAI · 2025</div></div>
+      <div><div class="ap-thumb" style="background:#faf6ed;border:1px dashed #b8935a;display:flex;align-items:center;justify-content:center;color:#b8935a;font-size:8px;">＋ New</div></div>
+    </div>
+  </div></div></div>
+    <div>
+      <div class="eyebrow">Admin · Real installations as content</div>
+      <h3 class="screen-title">Project <em>gallery</em></h3>
+      <p class="lede" style="margin-top: 14px;">The case-study CMS. Every published project on the mobile app is created here. Tag each project with the slabs used, and the app auto-shows it on those slab pages too.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>Project grid</b> — visual list with thumbnails, category filters</li><li><b>Add project</b> form — hero photo, architect/designer credit, location, year, square meters, story copy, additional photos (4–12)</li><li><b>Slabs used</b> tagging — pick from your catalog; creates bidirectional link</li><li><b>Featured toggle</b> — push to top of project gallery and home banner</li><li><b>Drafts</b> save indefinitely until you publish</li><li><b>SEO fields</b> — meta title, description (for future web app)</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>Bidirectional linking — slab page automatically shows projects using it</li><li>Photo gallery uses progressive JPEG for fast mobile loading</li><li>Architect link routes to architect profile if they have an app account</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">Visual CMS</span><span class="tag gold">Slab-to-project linking</span><span class="tag gold">Featured/published states</span><span class="tag gold">Draft autosave</span><span class="tag gold">Architect attribution</span><span class="tag gold">SEO fields</span></div>
+    </div>
+    
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>35 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">36 · Admin · marketing</div>
+  </div>
+  <div class="admin-block right-frame">
+    
+    <div>
+      <div class="eyebrow">Admin · Banners, push, content</div>
+      <h3 class="screen-title">Marketing &amp; <em>content</em></h3>
+      <p class="lede" style="margin-top: 14px;">Home screen banners, push notifications, brochure PDFs, care guide articles, language strings — all the content that doesn't fit elsewhere.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>Home banners</b> — manage the 3 hero carousel slides on the app home. Drag to reorder. Each links to a slab, collection or project.</li><li><b>Push notifications</b> — compose, target by city/role/language, schedule send, preview</li><li><b>PDF library</b> — upload brochures, datasheets, care guides. Versioned — old version archived when new uploaded.</li><li><b>Care guide articles</b> — rich-text editor for the 6 accordion sections</li><li><b>Multi-language strings</b> — every label in the app, editable in EN / Hindi / Gujarati</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>Push via FCM (Android) + APNS (iOS), single API</li><li>Geo-targeting by IP / signup pincode</li><li>PDFs hosted on S3 with versioned URLs</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">Banner manager</span><span class="tag gold">Push composer</span><span class="tag gold">Audience targeting</span><span class="tag gold">PDF versioning</span><span class="tag gold">Multi-language editor</span><span class="tag gold">Care guide CMS</span></div>
+    </div>
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="sec">Content</div>
+    <div class="item">Projects</div>
+    <div class="item on">Banners</div>
+    <div class="item">PDFs</div>
+    <div class="item">Push notifications</div>
+    <div class="item">Languages</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div class="ap-h">Home banners &amp; <em>marketing</em></div>
+      <div style="display:flex;gap:4px;"><span class="ap-btn gold">+ New banner</span></div>
+    </div>
+    <div style="font-size:5.5px;color:#6b6358;letter-spacing:0.14em;text-transform:uppercase;padding-top:4px;">Active banners · in rotation</div>
+    <div class="ap-grid" style="grid-template-columns:repeat(3,1fr);margin-top:3px;">
+      <div class="ap-card" style="padding:0;overflow:hidden;">
+        <div style="aspect-ratio:16/9;background:url('assets/imagery/hero-kitchen-luminous.png') center/cover;"></div>
+        <div style="padding:4px 5px;"><div style="font-size:6.5px;font-weight:600;">Signature 2026 — Live</div><div style="font-size:5.5px;color:#6b6358;">Linked: /collections/signature</div></div>
+      </div>
+      <div class="ap-card" style="padding:0;overflow:hidden;">
+        <div style="aspect-ratio:16/9;background:url('assets/imagery/hero-bath-verde.png') center/cover;"></div>
+        <div style="padding:4px 5px;"><div style="font-size:6.5px;font-weight:600;">Sage Launch</div><div style="font-size:5.5px;color:#6b6358;">Linked: /p/sage</div></div>
+      </div>
+      <div class="ap-card" style="padding:0;overflow:hidden;">
+        <div style="aspect-ratio:16/9;background:url('assets/imagery/hero-living-marquina.png') center/cover;"></div>
+        <div style="padding:4px 5px;"><div style="font-size:6.5px;font-weight:600;">Atelier Edit</div><div style="font-size:5.5px;color:#6b6358;">Linked: /collections/atelier</div></div>
+      </div>
+    </div>
+    <div style="font-size:5.5px;color:#6b6358;letter-spacing:0.14em;text-transform:uppercase;padding-top:7px;">Push notification queue</div>
+    <div style="display:flex;flex-direction:column;gap:3px;margin-top:3px;">
+      <div class="ap-card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-size:6.5px;font-weight:600;">"Sage just landed — book a sample"</div><div style="font-size:5.5px;color:#6b6358;">EN · हिन्दी · ગુ · 12,400 recipients</div></div>
+        <span class="ap-pill">Scheduled · 16 May 10am</span>
+      </div>
+      <div class="ap-card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-size:6.5px;font-weight:600;">"Mumbai showroom opening"</div><div style="font-size:5.5px;color:#6b6358;">EN · हिन्दी · Mumbai users only · 4,820</div></div>
+        <span class="ap-pill">Draft</span>
+      </div>
+    </div>
+  </div></div></div>
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>36 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">37 · Admin · dealers</div>
+  </div>
+  <div class="admin-block ">
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="item">Dashboard</div>
+    <div class="sec">Network</div>
+    <div class="item on">Dealers</div>
+    <div class="item">Reports</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div class="ap-h">Dealer <em>network</em> · 47 active</div>
+      <div style="display:flex;gap:4px;"><span class="ap-pill">Region ▾</span><span class="ap-btn gold">+ Add dealer</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:5px;padding-top:5px;flex:1;">
+      <div style="border-radius:3px;background:linear-gradient(135deg,#f5f1e8,#e8ddc8);position:relative;overflow:hidden;">
+        <svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 400 250"><path d="M0 130 Q100 90 200 140 T 400 110" stroke="#d4ad72" stroke-width="1" fill="none" opacity="0.4"/><path d="M80 0 Q120 80 100 180 T 140 250" stroke="#d4ad72" stroke-width="1" fill="none" opacity="0.4"/></svg>
+        <div style="position:absolute;left:28%;top:32%;width:12px;height:12px;border-radius:50%;background:#b8935a;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 5px rgba(184,147,90,0.25);"></div><div style="position:absolute;left:62%;top:22%;width:7px;height:7px;border-radius:50%;background:#1a1612;border:2px solid #fff;transform:translate(-50%,-50%);"></div><div style="position:absolute;left:72%;top:58%;width:7px;height:7px;border-radius:50%;background:#1a1612;border:2px solid #fff;transform:translate(-50%,-50%);"></div><div style="position:absolute;left:24%;top:72%;width:7px;height:7px;border-radius:50%;background:#1a1612;border:2px solid #fff;transform:translate(-50%,-50%);"></div><div style="position:absolute;left:48%;top:82%;width:7px;height:7px;border-radius:50%;background:#1a1612;border:2px solid #fff;transform:translate(-50%,-50%);"></div><div style="position:absolute;left:80%;top:46%;width:7px;height:7px;border-radius:50%;background:#1a1612;border:2px solid #fff;transform:translate(-50%,-50%);"></div><div style="position:absolute;left:16%;top:42%;width:7px;height:7px;border-radius:50%;background:#1a1612;border:2px solid #fff;transform:translate(-50%,-50%);"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:3px;">
+        <div class="ap-card" style="border:1px solid #b8935a;"><div style="font-size:7px;font-weight:600;">Mehra Stoneworks</div><div style="font-size:5.5px;color:#6b6358;">Rajouri Garden · Delhi · Tier 2</div><div style="font-size:5.5px;color:#5a8a5f;margin-top:1px;">★ 4.8 · 18 leads this month</div></div>
+        <div class="ap-card"><div style="font-size:7px;font-weight:600;">Atlas Quartz House</div><div style="font-size:5.5px;color:#6b6358;">Chattarpur · Delhi · Tier 1</div></div>
+        <div class="ap-card"><div style="font-size:7px;font-weight:600;">Studio Silka</div><div style="font-size:5.5px;color:#6b6358;">DLF Phase 4 · Gurgaon · Tier 2</div></div>
+        <div class="ap-card"><div style="font-size:7px;font-weight:600;">Prism Surfaces</div><div style="font-size:5.5px;color:#6b6358;">Sector 63 · Noida · Tier 1</div></div>
+        <div class="ap-card"><div style="font-size:7px;font-weight:600;">Monolith Marble</div><div style="font-size:5.5px;color:#6b6358;">Old Faridabad · Tier 1</div></div>
+      </div>
+    </div>
+  </div></div></div>
+    <div>
+      <div class="eyebrow">Admin · Network management</div>
+      <h3 class="screen-title">Dealer <em>network</em></h3>
+      <p class="lede" style="margin-top: 14px;">Add, edit, suspend dealers. Assign territories. See dealer performance — leads received, conversion rate, last login.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>Map view</b> — every dealer location with status pins</li><li><b>Dealer list</b> — name, address, tier, rating, this-month leads</li><li><b>Add dealer</b> form — name, address (auto-geocoded), phone, WhatsApp, photos, tier, brands carried</li><li><b>Territory editor</b> — draw or select pincodes that route to this dealer</li><li><b>Performance panel</b> per dealer — leads received, accepted, converted to order, dropped</li><li><b>Suspend / reactivate</b> with one click</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>Geocoding via Mapbox</li><li>Territory polygons stored as GeoJSON</li><li>Lead routing picks dealer by pincode + slab stock + load balancing</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">Map + list views</span><span class="tag gold">Territory polygons</span><span class="tag gold">Performance dashboard</span><span class="tag gold">Auto-routing rules</span><span class="tag gold">Suspend / reactivate</span><span class="tag gold">Photo upload</span></div>
+    </div>
+    
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>37 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">38 · Admin · reports</div>
+  </div>
+  <div class="admin-block right-frame">
+    
+    <div>
+      <div class="eyebrow">Admin · Numbers for the boardroom</div>
+      <h3 class="screen-title">Reports &amp; <em>analytics</em></h3>
+      <p class="lede" style="margin-top: 14px;">Monthly business view — revenue, slabs sold, conversion funnel, top cities, top architects. One-click Excel export for board meetings.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>4 KPI cards</b> — Revenue, slabs sold (m²), conversion rate, average order value (with MoM change)</li><li><b>Conversion funnel</b> — Visits → Slab views → Sample → Quote → Order</li><li><b>Top cities</b> — leaderboard with bar charts</li><li><b>Top slabs by revenue</b> + by views (two views)</li><li><b>Architect & dealer leaderboard</b></li><li><b>Period selector</b> — month / quarter / year / custom</li><li><b>Excel export</b> — single click downloads a multi-sheet workbook</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>Pre-aggregated metrics in a separate analytics DB</li><li>Reports cached daily; recomputed overnight</li><li>Excel export uses SheetJS, includes pivot tables</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">Revenue dashboard</span><span class="tag gold">Conversion funnel</span><span class="tag gold">City leaderboard</span><span class="tag gold">Top-slab rankings</span><span class="tag gold">Period selector</span><span class="tag gold">Multi-sheet Excel export</span></div>
+    </div>
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="item">Dashboard</div>
+    <div class="item">Dealers</div>
+    <div class="item on">Reports</div>
+    <div class="item">Settings</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div class="ap-h">Reports &amp; <em>analytics</em></div>
+      <div style="display:flex;gap:4px;"><span class="ap-pill">Apr 2026 ▾</span><span class="ap-pill">Export Excel</span></div>
+    </div>
+    <div class="ap-kpi">
+      <div class="ap-card"><div class="k">Revenue</div><div class="v">₹ 2.14 Cr</div><div class="d">↑ 18% MoM</div></div>
+      <div class="ap-card"><div class="k">Slabs sold</div><div class="v">1,420 m²</div><div class="d">↑ 22%</div></div>
+      <div class="ap-card"><div class="k">Conv. rate</div><div class="v">3.8%</div><div class="d">↑ 0.4 pp</div></div>
+      <div class="ap-card"><div class="k">Avg. order</div><div class="v">₹ 84,200</div><div class="d">↑ 6%</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:5px;flex:1;">
+      <div class="ap-card" style="display:flex;flex-direction:column;padding:6px 7px;">
+        <div style="font-size:6px;color:#6b6358;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:3px;">Conversion funnel</div>
+        <div style="display:flex;flex-direction:column;gap:3px;flex:1;padding-top:4px;">
+          <div style="display:flex;align-items:center;gap:5px;"><div style="width:90%;height:14px;background:linear-gradient(90deg,#b8935a,#d4ad72);border-radius:2px;"></div><span style="font-size:6px;">28,450</span></div>
+          <div style="display:flex;align-items:center;gap:5px;"><div style="width:42%;height:14px;background:linear-gradient(90deg,#b8935a,#d4ad72);border-radius:2px;"></div><span style="font-size:6px;">12,180</span></div>
+          <div style="display:flex;align-items:center;gap:5px;"><div style="width:18%;height:14px;background:linear-gradient(90deg,#b8935a,#d4ad72);border-radius:2px;"></div><span style="font-size:6px;">5,210</span></div>
+          <div style="display:flex;align-items:center;gap:5px;"><div style="width:6%;height:14px;background:linear-gradient(90deg,#b8935a,#d4ad72);border-radius:2px;"></div><span style="font-size:6px;">1,720</span></div>
+          <div style="display:flex;align-items:center;gap:5px;"><div style="width:1.6%;height:14px;background:#5a8a5f;border-radius:2px;"></div><span style="font-size:6px;">468</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;font-size:5px;color:#6b6358;padding-top:3px;letter-spacing:0.06em;">
+          <span>Visits → Slab view → Sample → Quote → Order</span>
+        </div>
+      </div>
+      <div class="ap-card" style="padding:6px 7px;">
+        <div style="font-size:6px;color:#6b6358;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:3px;">Top 5 cities</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:6.5px;padding:1.5px 0;"><span>Mumbai</span><span style="color:#6b6358;">412</span></div><div style="height:3px;background:#f1ead9;border-radius:2px;overflow:hidden;margin-bottom:2px;"><div style="width:91.55555555555556%;height:100%;background:#b8935a;"></div></div><div style="display:flex;justify-content:space-between;align-items:center;font-size:6.5px;padding:1.5px 0;"><span>New</span><span style="color:#6b6358;">Delhi</span></div><div style="height:3px;background:#f1ead9;border-radius:2px;overflow:hidden;margin-bottom:2px;"><div style="width:NaN%;height:100%;background:#b8935a;"></div></div><div style="display:flex;justify-content:space-between;align-items:center;font-size:6.5px;padding:1.5px 0;"><span>Bangalore</span><span style="color:#6b6358;">248</span></div><div style="height:3px;background:#f1ead9;border-radius:2px;overflow:hidden;margin-bottom:2px;"><div style="width:55.111111111111114%;height:100%;background:#b8935a;"></div></div><div style="display:flex;justify-content:space-between;align-items:center;font-size:6.5px;padding:1.5px 0;"><span>Pune</span><span style="color:#6b6358;">196</span></div><div style="height:3px;background:#f1ead9;border-radius:2px;overflow:hidden;margin-bottom:2px;"><div style="width:43.55555555555556%;height:100%;background:#b8935a;"></div></div><div style="display:flex;justify-content:space-between;align-items:center;font-size:6.5px;padding:1.5px 0;"><span>Hyderabad</span><span style="color:#6b6358;">142</span></div><div style="height:3px;background:#f1ead9;border-radius:2px;overflow:hidden;margin-bottom:2px;"><div style="width:31.555555555555557%;height:100%;background:#b8935a;"></div></div>
+      </div>
+    </div>
+  </div></div></div>
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>38 · Admin Panel</span></div>
+</section>
+
+<section class="page">
+  <div class="page-header">
+    <div class="wm">GLOW<em>·</em>STONE</div>
+    <div class="page-num">39 · Admin · roles</div>
+  </div>
+  <div class="admin-block ">
+    <div class="laptop"><div class="laptop-screen"><div class="ap-side">
+    <div class="logo">GLOW<em>·</em>STONE</div>
+    <div class="item">Dashboard</div>
+    <div class="item">Reports</div>
+    <div class="item on">Settings · Roles</div>
+  </div>
+  <div class="ap-main">
+    <div class="ap-topbar">
+      <div class="ap-h">Admin <em>users &amp; roles</em></div>
+      <div style="display:flex;gap:4px;"><span class="ap-btn gold">+ Invite user</span></div>
+    </div>
+    <table class="ap-table">
+      <thead><tr><th>User</th><th>Role</th><th>Modules</th><th>Last active</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Anish Mehta · you</td><td><span class="ap-status new">Super Admin</span></td><td>All access</td><td>Now</td><td>···</td></tr>
+        <tr><td>Riya Patel</td><td>Catalog Manager</td><td>Catalog, Pricing, PDFs</td><td>2 hours ago</td><td>···</td></tr>
+        <tr><td>Karan Singh</td><td>Sales / BD</td><td>Leads, Users, Chat, Dealers</td><td>Today, 9:24</td><td>···</td></tr>
+        <tr><td>Meera Joshi</td><td>Content Editor</td><td>Projects, Banners, Care guide</td><td>Yesterday</td><td>···</td></tr>
+        <tr><td>Sandeep Rao</td><td>Dealer Coordinator</td><td>Dealers, Orders, Invoices</td><td>3 days ago</td><td>···</td></tr>
+      </tbody>
+    </table>
+    <div style="font-size:5.5px;color:#6b6358;letter-spacing:0.14em;text-transform:uppercase;padding-top:6px;">Role permissions matrix</div>
+    <table class="ap-table" style="margin-top:3px;">
+      <thead><tr><th>Module</th><th>Super</th><th>Catalog</th><th>Sales</th><th>Content</th><th>Dealer</th></tr></thead>
+      <tbody>
+        <tr><td>Catalog · edit slabs</td><td>✓</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Pricing · view tiers</td><td>✓</td><td>✓</td><td>✓</td><td>—</td><td>✓</td></tr>
+        <tr><td>Pricing · edit</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        <tr><td>Leads · view &amp; route</td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>✓</td></tr>
+        <tr><td>KYC · approve</td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>—</td></tr>
+        <tr><td>Content · publish</td><td>✓</td><td>—</td><td>—</td><td>✓</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div></div></div>
+    <div>
+      <div class="eyebrow">Admin · Who can do what</div>
+      <h3 class="screen-title">Admin <em>users</em> &amp; roles</h3>
+      <p class="lede" style="margin-top: 14px;">Manage the 5 admin roles, invite team members, see their last activity. Limit who can edit catalogs, who approves KYC, who can publish content.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+        <div>
+          <h4>UI elements</h4>
+          <ul class="bullets"><li><b>User list</b> — name, role, modules they can access, last active</li><li><b>Invite user</b> — email + role assignment → invitation email sent</li><li><b>Permission matrix</b> below shows which role can do what action — read-only reference for transparency</li><li><b>Audit log link</b> per user — see every action they performed</li><li><b>Deactivate</b> button — preserves history, blocks login</li></ul>
+        </div>
+        <div>
+          <h4>Behaviour & tech</h4>
+          <ul class="bullets"><li>2FA mandatory for Super Admin and Sales</li><li>Session tokens auto-expire after 30 min idle</li><li>IP allow-listing optional per role</li></ul>
+        </div>
+      </div>
+      <h4 style="margin-top: 22px;">Key features</h4>
+      <div style="margin-top: 8px;"><span class="tag gold">5 admin roles</span><span class="tag gold">Invite via email</span><span class="tag gold">Permission matrix</span><span class="tag gold">Per-user audit log</span><span class="tag gold">2FA enforcement</span><span class="tag gold">Session timeouts</span></div>
+    </div>
+    
+  </div>
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>39 · Admin Panel</span></div>
+</section>
+
+<!-- ════════════ FEATURE MATRIX ════════════ -->
+<section class="page">
+  <div class="page-header"><div class="wm">GLOW<em>·</em>STONE</div><div class="page-num">40 · Features</div></div>
+  <div class="eyebrow">Feature matrix</div>
+  <h2 class="section">Every feature, by <em>audience</em></h2>
+  <p class="lede" style="margin-bottom: 18px;">A complete inventory of what the app does, mapped to who uses it.</p>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:22px;">
+    <div style="aspect-ratio:5/3;border-radius:6px;background:url('assets/imagery/app-countertop.jpg') center/cover;position:relative;overflow:hidden;"><div style="position:absolute;left:8px;bottom:6px;color:#fff;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;">Countertop</div></div>
+    <div style="aspect-ratio:5/3;border-radius:6px;background:url('assets/imagery/app-backsplash.jpg') center/cover;position:relative;overflow:hidden;"><div style="position:absolute;left:8px;bottom:6px;color:#fff;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;">Backsplash</div></div>
+    <div style="aspect-ratio:5/3;border-radius:6px;background:url('assets/imagery/app-vanity.jpg') center/cover;position:relative;overflow:hidden;"><div style="position:absolute;left:8px;bottom:6px;color:#fff;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;">Vanity</div></div>
+    <div style="aspect-ratio:5/3;border-radius:6px;background:url('assets/imagery/app-wall.jpg') center/cover;position:relative;overflow:hidden;"><div style="position:absolute;left:8px;bottom:6px;color:#fff;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;">Feature wall</div></div>
+  </div>
+
+  <table class="features">
+    <thead><tr><th>Feature</th><th>Homeowner</th><th>Architect</th><th>Dealer</th><th>Source brand</th></tr></thead>
+    <tbody>
+      <tr><td><b>Browse by Collection</b> — series, finish, color</td><td>✓</td><td>✓</td><td>✓</td><td>All</td></tr>
+      <tr><td><b>Browse by Color</b> — White, Black, Beige, Grey, Gold, Green</td><td>✓</td><td>✓</td><td>✓</td><td>CMC</td></tr>
+      <tr><td><b>Browse by "Looks Like"</b> — Marble-look, Concrete, Solid</td><td>✓</td><td>✓</td><td>—</td><td>Arizona Tile</td></tr>
+      <tr><td><b>Slab carousel</b> — slab + render + in-room + bookmatch</td><td>✓</td><td>✓</td><td>✓</td><td>American Quartz</td></tr>
+      <tr><td><b>Pinch-to-zoom slab images</b></td><td>✓</td><td>✓</td><td>—</td><td>American Quartz</td></tr>
+      <tr><td><b>Online slab inventory</b> — physical stock, slab ID, dimensions</td><td>—</td><td>✓</td><td>✓</td><td>Arizona Tile</td></tr>
+      <tr><td><b>Visualizer</b> — upload your own photo</td><td>✓</td><td>✓</td><td>—</td><td>CMC + Arizona Tile</td></tr>
+      <tr><td><b>Visualizer</b> — preset rooms (Kitchen / Vanity / Backsplash / Wall)</td><td>✓</td><td>✓</td><td>—</td><td>Arizona Tile</td></tr>
+      <tr><td><b>Side-by-side compare</b> — drag divider</td><td>✓</td><td>✓</td><td>—</td><td>Arizona Tile</td></tr>
+      <tr><td><b>Saved projects</b> — folders with multiple photos & slabs</td><td>✓</td><td>✓</td><td>—</td><td>Arizona Tile</td></tr>
+      <tr><td><b>Favorites / Wishlist</b> — heart icon</td><td>✓</td><td>✓</td><td>—</td><td>Arizona Tile</td></tr>
+      <tr><td><b>Sample request</b> — physical sample with size + address</td><td>✓</td><td>✓</td><td>—</td><td>All</td></tr>
+      <tr><td><b>Quote request</b> — quantity, project, BOM upload</td><td>✓</td><td>✓</td><td>—</td><td>CMC</td></tr>
+      <tr><td><b>Dealer locator</b> — map + list, distance, ratings</td><td>✓</td><td>✓</td><td>—</td><td>All</td></tr>
+      <tr><td><b>Project gallery</b> — hotels, residences, commercial</td><td>✓</td><td>✓</td><td>✓</td><td>CMC</td></tr>
+      <tr><td><b>Care & Maintenance</b> — collapsible accordions</td><td>✓</td><td>✓</td><td>—</td><td>All</td></tr>
+      <tr><td><b>Catalog PDF library</b> — download brochures, lookbooks</td><td>✓</td><td>✓</td><td>✓</td><td>Etna + American Quartz</td></tr>
+      <tr><td><b>Tech library</b> — CAD, BIM, NSF, Greenguard, datasheets</td><td>—</td><td>✓</td><td>✓</td><td>Etna Quartz</td></tr>
+      <tr><td><b>Quote requests</b> — all pricing via sales team, never public</td><td>✓</td><td>✓</td><td>✓</td><td>Indian context</td></tr>
+      <tr><td><b>Order tracking</b> — status, dispatch, invoice</td><td>—</td><td>—</td><td>✓</td><td>CMC + new</td></tr>
+      <tr><td><b>WhatsApp handoff</b> — every product page</td><td>✓</td><td>✓</td><td>✓</td><td>Indian context · new</td></tr>
+      <tr><td><b>In-app chat with BD manager</b></td><td>—</td><td>✓</td><td>✓</td><td>CMC</td></tr>
+      <tr><td><b>Multi-language</b> — EN / हिन्दी / ગુજરાતી</td><td>✓</td><td>✓</td><td>✓</td><td>New (Indian)</td></tr>
+      <tr><td><b>Print / email project</b> with applied product list</td><td>✓</td><td>✓</td><td>—</td><td>Arizona Tile</td></tr>
+      <tr><td><b>Video / podcast content</b> — designer interviews</td><td>✓</td><td>✓</td><td>—</td><td>CMC</td></tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>40 / 41</span></div>
+</section>
+
+<!-- ════════════ TECHNICAL ════════════ -->
+<section class="page">
+  <div class="page-header"><div class="wm">GLOW<em>·</em>STONE</div><div class="page-num">41 · Tech</div></div>
+  <div class="eyebrow">Technical foundation</div>
+  <h2 class="section">Built to <em>scale</em></h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:18px;">
+    <div style="aspect-ratio:16/9;border-radius:6px;background:url('assets/imagery/hero-2.jpg') center/cover;"></div>
+    <div style="aspect-ratio:16/9;border-radius:6px;background:url('assets/imagery/hero-3.jpg') center/cover;"></div>
+    <div style="aspect-ratio:16/9;border-radius:6px;background:url('assets/imagery/hero-4.jpg') center/cover;"></div>
+  </div>
+
+  <div class="spec-grid" style="margin-top: 24px;">
+    <div class="spec-card">
+      <h4>Mobile</h4>
+      <ul class="checks" style="margin-top: 8px;">
+        <li>iOS 15+ (Swift / SwiftUI) or React Native</li>
+        <li>Android 9+ (Kotlin / Jetpack) or React Native</li>
+        <li>Offline catalog cache for showroom use</li>
+        <li>Push notifications via FCM/APNS</li>
+      </ul>
+    </div>
+    <div class="spec-card">
+      <h4>Web (responsive)</h4>
+      <ul class="checks" style="margin-top: 8px;">
+        <li>Next.js / React 18 with SSR</li>
+        <li>PWA installable on desktop</li>
+        <li>SEO-friendly product pages</li>
+      </ul>
+    </div>
+    <div class="spec-card">
+      <h4>Backend</h4>
+      <ul class="checks" style="margin-top: 8px;">
+        <li>Node.js / NestJS or Django REST</li>
+        <li>PostgreSQL · S3 image storage · Redis cache</li>
+        <li>Admin CMS for catalog + project gallery</li>
+        <li>WhatsApp Business API integration</li>
+      </ul>
+    </div>
+    <div class="spec-card">
+      <h4>Visualizer</h4>
+      <ul class="checks" style="margin-top: 8px;">
+        <li>Browser-based pattern overlay (Canvas)</li>
+        <li>Server-side mask generation for v2</li>
+        <li>AI surface detection in Phase 3</li>
+      </ul>
+    </div>
+    <div class="spec-card">
+      <h4>Auth & roles</h4>
+      <ul class="checks" style="margin-top: 8px;">
+        <li>Phone OTP (primary) + Email/Password</li>
+        <li>Role-based access — Homeowner / Architect / Dealer</li>
+        <li>KYC verification for trade access</li>
+      </ul>
+    </div>
+    <div class="spec-card">
+      <h4>Analytics</h4>
+      <ul class="checks" style="margin-top: 8px;">
+        <li>Mixpanel or Amplitude</li>
+        <li>Sample-request funnel tracking</li>
+        <li>Visualizer engagement metrics</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>41 / 41 · End</span></div>
+</section>
+
+
+<script>
+  // Generate one detailed spec page per screen, programmatically
+  const SCREENS = [
+    {
+      id: '01', name: 'Splash', tagline: 'First moment of brand',
+      purpose: 'Brief brand reveal — monogram fades in, gold accent line draws across, then the welcome screen replaces it after 2 seconds. Sets a luxury tone before any UI is shown.',
+      ui: ['Centered GLOW·STONE wordmark in DM Serif Display', 'Animated gold accent line (1px → 80px width)', 'Italic tagline "where light meets stone" beneath', 'Light cream background (#FAF8F5)'],
+      tech: ['Auto-advances after 2200ms', 'Logo entry: 600ms ease-out', 'Accent line: 800ms ease-out (delay 400ms)', 'Skippable on tap for repeat opens'],
+      features: ['Brand reveal animation', 'Auto-advance to Welcome', 'No content above fold'],
+      mockup: 'splash',
+    },
+    {
+      id: '02', name: 'Welcome', tagline: 'Login or register decision',
+      purpose: 'Top half is a full-bleed photograph of a luxury kitchen. Bottom half is a cream card with brand promise, then two CTAs — "Create account" (primary, dark) and "I already have an account" (ghost). A small "Continue as guest" link allows browse-without-signup.',
+      ui: ['Full-bleed hero photo (60% of screen)', 'Cream pillow card overlapping the photo (radius 24px top)', 'Dark primary CTA: "Create account"', 'Ghost CTA: "I already have an account"', 'Text link: "Continue as guest →"'],
+      tech: ['Photo lazy-loads at 2× resolution', 'Smooth scroll on overlap card', 'CTAs route to Role / Login / Home'],
+      features: ['Guest mode (browse-only)', 'Two-path entry', 'Photographic first impression'],
+      mockup: 'welcome',
+    },
+    {
+      id: '03', name: 'Role selection', tagline: 'Tailor the app to who you are',
+      purpose: 'Four large cards — Homeowner, Architect / Designer, Dealer / Distributor, Other Company. Choosing a role unlocks role-specific fields on the next form and routes to the right portal post-login.',
+      ui: ['Page title: "Who are you, briefly?"', '4 stacked cards with icon, title, one-line description', 'Tap → highlight gold border → Continue button', 'Skip-to-browse link'],
+      tech: ['Role saved in user record', 'Routes architect path to KYC verification', 'Dealer path requires firm verification'],
+      features: ['Role-aware onboarding', 'Different forms per role', 'KYC trigger for trade access'],
+      mockup: 'role',
+    },
+    {
+      id: '04', name: 'Register · Homeowner', tagline: 'Smallest possible form',
+      purpose: 'Phone + name + city, OTP-based verification. Architects get an additional firm-name + design-association field; dealers get GST + brands-carried.',
+      ui: ['Floating-label inputs', 'Country code +91 picker', 'Project-stage chips: Planning / Renovating / Specifying', 'How-did-you-hear chips', 'T&C checkbox + Privacy', 'Continue (primary, full width)'],
+      tech: ['OTP via WhatsApp (primary) or SMS', 'Form validates on blur', 'Submit → OTP screen → Home'],
+      features: ['OTP via WhatsApp (cheaper than SMS)', 'Role-specific fields', 'Project-stage segmentation for marketing'],
+      mockup: 'register',
+    },
+    {
+      id: '05', name: 'Login', tagline: 'Return user, fast',
+      purpose: 'Phone-first login with Face ID / fingerprint shortcut for returning users. Forgot password as text link.',
+      ui: ['Phone field with country code', 'Password field', 'Face ID / Fingerprint icon (large)', 'Forgot password link', 'Footer: "New here? Create account"'],
+      tech: ['Biometric: Apple Face ID, Android BiometricPrompt', 'JWT 30-day refresh', 'Rate-limit: 5 failed → captcha'],
+      features: ['Biometric login', 'Phone or email login', 'Persistent sessions (30 days)'],
+      mockup: 'login',
+    },
+    {
+      id: '06', name: 'Home dashboard', tagline: 'The discovery surface',
+      purpose: 'Greeting → Hero carousel → Featured collections rail → New arrivals grid → Project gallery teaser → CTA banner. The home is editorial — looks like a digital magazine cover, not a shopping cart.',
+      ui: ['Greeting + avatar', 'Hero carousel (3 slides, auto-rotate)', 'Featured collections rail (4 cards)', 'New arrivals 2-column grid', 'Project gallery 1-up teaser', 'Sticky bottom nav + WhatsApp FAB'],
+      tech: ['Carousel: 5s auto-rotate, swipe-friendly', 'Pull-to-refresh', 'Personalized rail (recently-viewed slabs first if logged in)'],
+      features: ['Hero carousel', 'Personalised rails', 'WhatsApp FAB', 'Notifications bell'],
+      mockup: 'home',
+    },
+    {
+      id: '07', name: 'Catalog · Collections', tagline: 'Browse by collection',
+      purpose: 'All collections grouped — Signature, Atelier, Heritage, Contemporary. Tap a collection → series list. Filter pills at top for quick by-color or by-finish browse.',
+      ui: ['Title + count ("46 surfaces")', 'Filter pills row: All / Marble-look / Solid / Veined / Concrete', '2-column grid of collection cards (image overlay + title + count)'],
+      tech: ['Filter state in URL (deep linkable)', 'Lazy-load images, blur-up'],
+      features: ['Browse by Looks-Like', 'Collection grouping', 'Deep-linkable filters'],
+      mockup: 'catalog',
+    },
+    {
+      id: '08', name: 'Series list', tagline: 'Inside a collection',
+      purpose: 'Breadcrumb back to Collections. Each series shown as a horizontal card — image left, name + product count right. Series can be Calacatta, Statuario, Carrara, Botticino, etc.',
+      ui: ['Breadcrumb: Catalog › Signature', 'Hero image of collection', 'Brief intro paragraph', 'Series cards (horizontal scroll on mobile)'],
+      tech: ['Smooth horizontal scroll with snap', 'Image preload on visibility'],
+      features: ['Editorial intro per collection', 'Visual series browsing'],
+      mockup: 'series',
+    },
+    {
+      id: '09', name: 'Product grid', tagline: 'Filtered slab list',
+      purpose: 'Square-card grid showing slab image + name + finish badge + heart. Filter button (with active-filter count badge) and Sort dropdown (Newest / Price low → high / Most viewed) at the top.',
+      ui: ['Filter button + Sort dropdown', '2-column square grid', 'Each card: image, heart toggle, name, finish badge', 'Infinite scroll'],
+      tech: ['Virtualized list above 50 items', 'Optimistic favorites toggle', 'Sort persists in user prefs'],
+      features: ['Multi-facet filter', 'Heart-to-save favorites', 'Sort options'],
+      mockup: 'grid',
+    },
+    {
+      id: '10', name: 'Product detail', tagline: 'The hero screen — most important page in the app',
+      purpose: 'The single most important screen — where decisions get made. Full-bleed carousel (slab → in-room render → kitchen → vanity → backsplash → bookmatch detail) with floating top bar, expanding-dot pagination, thumbnail rail. Below the carousel: large serif title with collection eyebrow, finish/origin/exclusivity badges, About paragraphs (3 sections — Story, Origin, Character), full specifications table (16 fields), available thickness selector, available finish selector, available slab sizes, use-case chips, certifications row, care preview, related slabs rail. Sticky bottom CTAs: Request quote (primary) + Order sample (ghost) + WhatsApp icon.',
+      ui: [
+        'Full-bleed carousel — 6 images: slab close-up, in-room render, kitchen application, vanity application, backsplash, bookmatch detail',
+        'Pagination pill "01/06 · Slab" + expanding-dot indicator + thumbnail rail',
+        'Floating top bar: back / heart / share / 3-dot menu (download datasheet, share via WhatsApp, copy link)',
+        '<b>Title block:</b> collection eyebrow ("SIGNATURE · ARTISAN"), large serif name ("Luminous Gold"), product code ("GS-201"), origin badge ("Made in India · Morbi")',
+        '<b>About — Story:</b> 2-paragraph editorial description of the surface\'s character, inspiration, where it shines',
+        '<b>About — Origin:</b> raw material source, manufacturing process, slab production batch info',
+        '<b>About — Character:</b> veining behaviour (random / bookmatched / linear), dominant color story, light-response notes',
+        '<b>Thickness selector</b> — pill toggle: 12mm · 18mm · 20mm · 30mm (greys-out unavailable; updates price + lead time)',
+        '<b>Finish selector</b> — pill toggle: Polished · Honed · Matte · Leathered · Brushed (with small swatch preview each)',
+        '<b>Slab size options</b> — Standard 3050×1400mm · Jumbo 3200×1600mm · XL 3400×1800mm',
+        '<b>Full specs table</b> — 16 rows (see panel right): Product code, Collection, Series, Finish options, Thickness options, Slab dimensions, Slab weight per mm, Coverage per slab, Edge profiles available, Origin, Material composition, Density, Water absorption, Flexural strength, Mohs hardness, Heat resistance',
+        '<b>Use-case chips</b> — Kitchen countertop · Vanity · Backsplash · Wall cladding · Flooring · Feature wall (each tappable to open relevant project)',
+        '<b>Certifications strip</b> — NSF · Greenguard Gold · ISO 9001 · BIS (each as small icon + label)',
+        '<b>Care preview card</b> — 3 quick tips with "Read full care guide →" link',
+        '<b>Edge profile gallery</b> — 6 small diagrams: Eased · Bullnose · Ogee · Bevel · Mitered · Half-bullnose',
+        '<b>Bookmatch availability</b> — "Available as bookmatch · 4-slab set" badge with diagram',
+        '<b>Related slabs rail</b> — 6 visually-similar surfaces from the same collection',
+        '<b>"In this project" rail</b> — real installations using this exact slab (links to Project gallery)',
+        '<b>Sticky bottom bar:</b> Request quote (primary, dark) · Order sample (ghost) · WhatsApp icon (gold)',
+      ],
+      tech: [
+        'Pinch-to-zoom on each carousel slide (up to 4× zoom)',
+        'Swipe gestures with momentum + snap',
+        'Share sheet integration: iOS UIActivityViewController, Android Intent.ACTION_SEND',
+        'Pre-fetch next slide image; lazy-decode for memory efficiency',
+        'Thickness/finish selection updates spec table and price live (no page reload)',
+        'Datasheet PDF download — auto-generated with selected thickness + finish',
+        'Deep-linkable: glowstone.app/p/luminous-gold?finish=polished&thickness=20mm',
+        'Recently-viewed tracking (analytics + personalisation rail)',
+      ],
+      features: [
+        'Image carousel + pinch-zoom',
+        'Thickness selector (12/18/20/30mm)',
+        'Finish selector (5 options)',
+        'Slab size options (3 sizes)',
+        '16-field specs table',
+        '3-part About section',
+        'Edge profile gallery',
+        'Bookmatch availability',
+        'Certifications row',
+        'Care preview',
+        'Related slabs',
+        'In-this-project rail',
+        'Sticky CTAs',
+        'WhatsApp on this product',
+        'Datasheet PDF download',
+      ],
+      mockup: 'detail',
+      richSpecs: true,
+    },
+    {
+      id: '11', name: 'Filter drawer', tagline: 'Refine the grid',
+      purpose: 'Bottom sheet that slides up. Sections: Color (chip swatches), Finish (Polished/Honed/Matte/Leathered), Collection, Thickness, Use case. Apply button at bottom shows result count.',
+      ui: ['Drawer with handle', 'Color: 6 swatch chips with names', 'Finish: pill chips', 'Collection: list with checkboxes', 'Thickness: range slider', 'Use case: pill chips', 'Bottom: "Show 24 surfaces" CTA'],
+      tech: ['Bottom-sheet API (native on iOS, Material on Android)', 'Live count updates as filters change', 'Reset all link'],
+      features: ['Color browse', 'Multi-facet', 'Live count'],
+      mockup: 'filter',
+    },
+    {
+      id: '12', name: 'Quote / sample request', tagline: 'Convert to lead',
+      purpose: 'Two paths in one screen: "Order a physical sample" (sample size, shipping address) or "Request a quote" (quantity in m², project type, BOM upload). Pre-fills with selected slab from the previous screen.',
+      ui: ['Slab summary card at top', 'Tab toggle: Sample / Quote', 'Sample fields: size pills, address textarea', 'Quote fields: quantity input, project type chips, file upload (BOM)', 'Notes textarea', 'Submit (primary, full-width)'],
+      tech: ['File upload: PDF/DWG/JPG up to 20MB', 'Lead routes to nearest dealer + BD manager', 'Email + WhatsApp confirmation'],
+      features: ['Sample size selector', 'BOM upload', 'Auto-routing to dealer'],
+      mockup: 'quote',
+    },
+    {
+      id: '13', name: 'Project gallery', tagline: 'Real installations',
+      purpose: 'Curated case studies — luxury hotels, residences, commercial. Filter by project type. Each card: large hero, project name, location, slab used.',
+      ui: ['Filter pills: All / Hotel / Residential / Commercial / Hospitality', 'Magazine-style grid (mixed sizes)', 'Each card: image, project name (serif), city, slab tag'],
+      tech: ['Masonry grid layout', 'Infinite scroll'],
+      features: ['Real project showcase', 'Filter by type', 'Slab-to-project linkage'],
+      mockup: 'gallery',
+    },
+    {
+      id: '14', name: 'Project detail', tagline: 'Inside one installation',
+      purpose: 'Hero image, project name, architect/designer credit, location, year. Long-form story about the design intent. Photo gallery (4–8 photos). "Slabs used in this project" rail.',
+      ui: ['Hero image + back button', 'Project metadata bar (architect, location, year, square meters)', 'Story paragraphs', 'Photo grid', 'Slabs-used rail (tappable)'],
+      tech: ['Photo lightbox', 'Architect link → architect profile (if registered)', 'Share sheet'],
+      features: ['Architect attribution', 'Slab discovery via project', 'Photo lightbox'],
+      mockup: 'project-detail',
+    },
+    {
+      id: '15', name: 'Visualizer', tagline: 'See it in your space',
+      purpose: 'Two modes: (1) Pick a preset room (Kitchen / Vanity / Backsplash / Wall) or (2) Upload your own photo. Tap a surface in the photo → choose a slab from the slab tray → see it applied. Save to project.',
+      ui: ['Top tabs: Preset / Upload', 'Main canvas (4:5 aspect)', 'Surface labels appear on hover/tap', 'Slab tray (horizontal scroll) at bottom', 'Apply / Save / Compare buttons'],
+      tech: ['Canvas overlay with predefined masks for preset rooms', 'For uploads: tap-to-define-region polygon, then pattern fill', 'AI surface detection in Phase 4'],
+      features: ['Upload your own photo (CMC + Arizona Tile)', 'Preset rooms', 'Surface detection', 'Save to project'],
+      mockup: 'visualizer',
+    },
+    {
+      id: '16', name: 'Compare slabs', tagline: 'Side-by-side decision',
+      purpose: 'Pick 2 slabs (or 2 visualizations) — divider in the middle drags left/right to reveal each. Shows specs underneath in a comparison table.',
+      ui: ['Split-image canvas with center handle', 'Drag the handle to reveal each side', 'Below: comparison table — Color, Finish, Thickness, Origin, Price (if visible)', 'Switch slab buttons on each side'],
+      tech: ['Touch + mouse drag', 'Smooth clip-path animation', 'Comparison data fetched in parallel'],
+      features: ['Drag-divider compare', 'Spec table', 'Up to 3-way compare in v2'],
+      mockup: 'compare',
+    },
+    {
+      id: '17', name: 'Dealer locator', tagline: 'Find a showroom',
+      purpose: 'Map at top with pins, list below. User-location request on first open. Pin selection scrolls the list. Each dealer card: name, address, distance, phone, ratings, "Get directions" + "Call" + "WhatsApp" buttons.',
+      ui: ['Map with custom-styled tiles + gold pins', 'Location chip top-left', 'Sort: Distance / Rating', 'Dealer cards with action buttons'],
+      tech: ['Mapbox or Google Maps SDK', 'Native Maps deep-link for directions', 'Tel: and wa.me: links for native apps'],
+      features: ['Map + list', 'Distance sort', 'Direct call / WhatsApp from card'],
+      mockup: 'locator',
+    },
+    {
+      id: '18', name: 'Care guide', tagline: 'Look after the surface',
+      purpose: 'Accordions — Daily cleaning, Spills & stains, What to avoid, Repolishing, Warranty. Each opens to show body copy and a small illustration. Download PDF link at bottom.',
+      ui: ['Editorial intro headline', 'Accordion list with icons', 'Smooth expand/collapse', 'Download full PDF (gold link)'],
+      tech: ['Accordion: native disclosure pattern', 'PDF download via signed S3 URL'],
+      features: ['Accordion sections', 'PDF download', 'Linked to product detail'],
+      mockup: 'care',
+    },
+    {
+      id: '19', name: 'Catalogs library', tagline: 'Brochures & lookbooks',
+      purpose: '2-column grid of catalog cards. Each shows cover image, title, page count, file size, and a Download PDF action. Includes Brand Brochure, Collection Lookbook, Tech Datasheets, Care Guide.',
+      ui: ['Title: Library', 'Grid of cards', 'Download CTA per card (gold underline)', 'Filter: All / Brochures / Tech / Care'],
+      tech: ['PDFs hosted on S3 with signed URLs', 'Background download with progress', 'Open-with-system-viewer on tap'],
+      features: ['Multi-document library', 'Background download', 'Filter by type'],
+      mockup: 'catalogs',
+    },
+    {
+      id: '20', name: 'Profile', tagline: 'Account hub',
+      purpose: 'Avatar + name + role badge. Rows: Saved surfaces, My requests, My projects, Downloaded catalogs, Care guide, Language, Notifications, Sign out.',
+      ui: ['Avatar circle (gold)', 'Name + role chip', 'Stat strip: 12 saved · 3 requests · 2 projects', 'Stacked rows with right-arrow', 'Sign out at bottom (subdued)'],
+      tech: ['Sections lazily fetch counts', 'Language switch reloads strings without restart'],
+      features: ['Account settings', 'Quick stats', 'Multi-language switcher'],
+      mockup: 'profile',
+    },
+    {
+      id: '21', name: 'Saved projects', tagline: 'Your work in one place',
+      purpose: 'List of named projects (e.g. "Bandra Apartment", "Goa Villa Reno"). Each project has multiple rooms, each room has 1–N applied slabs. Tap a project → grid of rooms → tap a room → visualizer state restored.',
+      ui: ['Title + New project button', 'Project cards with thumbnail + room count', 'Tap → room grid', 'Each room: visualizer thumb + slab name'],
+      tech: ['Projects sync across devices', 'Share project (read-only) via URL'],
+      features: ['Multi-room projects', 'Cross-device sync', 'Share project'],
+      mockup: 'saved',
+    },
+    {
+      id: '22', name: 'Architect portal', tagline: 'Tools for pros',
+      purpose: 'Visible only after KYC verification. Tabs: Trade Pricing, Tech Library (CAD/BIM/datasheets/certs), Order History, BD Manager Chat. Pricing shows m² rates with discount tier.',
+      ui: ['Verified badge + name + firm', 'Tab bar', 'Tech library: filterable list of downloads', 'Pricing table per slab', 'Chat: native chat interface with read receipts'],
+      tech: ['KYC: Aadhar / GST / IIA membership upload', 'Pricing tier per architect', 'Chat via Stream / Sendbird', 'CAD blocks shipped as ZIP'],
+      features: ['Trade pricing', 'CAD/BIM library', 'Direct BD chat', 'Order history + invoices'],
+      mockup: 'pro',
+    },
+  ];
+
+  const Mockup = (kind) => {
+    // Returns inline HTML for a tiny phone mockup based on the kind
+    if (kind === 'splash') return `
+      <div class="ms" style="display:flex;align-items:center;justify-content:center;height:100%;background:#faf8f5;">
+        <div style="text-align:center;">
+          <div style="font-family:'DM Serif Display';font-size:22px;letter-spacing:0.18em;">GLOW<span style="color:#b8935a;font-style:italic;">·</span>STONE</div>
+          <div style="width:60px;height:1px;background:#b8935a;margin:14px auto;"></div>
+          <div style="font-family:'Cormorant Garamond';font-style:italic;font-size:13px;color:#6b6358;">where light meets stone</div>
+        </div>
+      </div>`;
+    if (kind === 'welcome') return `
+      <div class="ms" style="display:flex;flex-direction:column;height:100%;background:#faf8f5;">
+        <div style="height:60%;background:url('assets/imagery/hero-kitchen-luminous.png') center/cover;"></div>
+        <div style="flex:1;background:#faf8f5;padding:20px;border-radius:24px 24px 0 0;margin-top:-24px;position:relative;">
+          <div style="font-family:'DM Serif Display';font-size:22px;line-height:1.05;">A surface as<br/>premium as<br/><span style="color:#b8935a;font-style:italic;">the stone.</span></div>
+          <div style="background:#1a1a1a;color:#fff;text-align:center;padding:11px;border-radius:8px;font-size:11px;letter-spacing:0.16em;margin-top:18px;">CREATE ACCOUNT</div>
+          <div style="text-align:center;font-size:10px;color:#6b6358;margin-top:10px;">Already have one? Log in →</div>
+        </div>
+      </div>`;
+    if (kind === 'role') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:30px 16px;">
+        <div style="font-family:'DM Serif Display';font-size:22px;line-height:1.1;margin-bottom:16px;">Who are you,<br/><span style="font-style:italic;color:#b8935a;">briefly?</span></div>
+        ${['Homeowner','Architect / Designer','Dealer / Distributor','Other Company'].map((r,i) => `
+          <div style="background:${i===0?'#fff':'transparent'};border:1px solid ${i===0?'#b8935a':'#ede8de'};padding:12px 14px;border-radius:8px;margin-bottom:8px;font-size:11px;display:flex;justify-content:space-between;">
+            <span style="font-weight:600;">${r}</span>
+            <span style="color:#b8935a;">${i===0?'✓':'›'}</span>
+          </div>
+        `).join('')}
+      </div>`;
+    if (kind === 'register') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 16px;">
+        <div style="font-size:9px;letter-spacing:0.18em;color:#b8935a;">STEP 2 OF 2</div>
+        <div style="font-family:'DM Serif Display';font-size:22px;line-height:1.1;margin:6px 0 18px;">Tell us a<br/>little about you.</div>
+        ${['Full name','Phone +91','Email','City'].map(f => `
+          <div style="border-bottom:1px solid #ede8de;padding:10px 0;font-size:11px;color:#8a8378;">${f}</div>
+        `).join('')}
+        <div style="font-size:9px;color:#6b6358;margin-top:12px;">Project stage</div>
+        <div style="display:flex;gap:5px;margin-top:6px;">
+          <span style="background:#1a1a1a;color:#fff;padding:5px 8px;border-radius:999px;font-size:9px;">Planning</span>
+          <span style="background:#fff;border:1px solid #ede8de;padding:5px 8px;border-radius:999px;font-size:9px;">Renovating</span>
+          <span style="background:#fff;border:1px solid #ede8de;padding:5px 8px;border-radius:999px;font-size:9px;">Specifying</span>
+        </div>
+        <div style="background:#1a1a1a;color:#fff;text-align:center;padding:11px;border-radius:8px;font-size:11px;letter-spacing:0.16em;margin-top:24px;">CONTINUE</div>
+      </div>`;
+    if (kind === 'login') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:30px 16px;display:flex;flex-direction:column;justify-content:center;">
+        <div style="font-family:'DM Serif Display';font-size:24px;line-height:1.1;margin-bottom:30px;text-align:center;">Welcome <span style="font-style:italic;color:#b8935a;">back.</span></div>
+        <div style="border-bottom:1px solid #1a1a1a;padding:10px 0;font-size:12px;">+91 98100 12345</div>
+        <div style="border-bottom:1px solid #ede8de;padding:10px 0;font-size:12px;color:#8a8378;margin-top:12px;">Password</div>
+        <div style="background:#1a1a1a;color:#fff;text-align:center;padding:12px;border-radius:8px;font-size:11px;letter-spacing:0.16em;margin-top:20px;">LOG IN</div>
+        <div style="text-align:center;font-size:10px;color:#b8935a;margin-top:14px;">↺ Use Face ID</div>
+      </div>`;
+    if (kind === 'home') return `
+      <div class="ms" style="height:100%;background:#faf8f5;position:relative;">
+        <div class="top">
+          <div><div class="greet">NAMASTE</div><div class="name">Priya</div></div>
+          <div class="av">PS</div>
+        </div>
+        <div class="hero"><img src="assets/imagery/hero-kitchen-luminous.png"><div class="lbl">Light, held<br/>in <em>stone</em></div></div>
+        <div class="pills"><span class="pill on">All</span><span class="pill">Marble</span><span class="pill">Solid</span><span class="pill">Veined</span></div>
+        <div class="grid"><div class="card"><img src="assets/imagery/hero-backsplash-statuario.png"></div><div class="card"><img src="assets/imagery/hero-table-marquina.png"></div></div>
+        <div class="nav"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+      </div>`;
+    if (kind === 'catalog') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 14px 0;position:relative;">
+        <div style="font-size:9px;letter-spacing:0.22em;color:#b8935a;">ALL SURFACES</div>
+        <div style="font-family:'DM Serif Display';font-size:22px;line-height:1.05;margin:6px 0 14px;">The complete<br/>collection</div>
+        <div style="display:flex;gap:5px;margin-bottom:12px;overflow:hidden;">
+          <span style="background:#1a1a1a;color:#fff;padding:5px 9px;border-radius:999px;font-size:9px;">All</span>
+          <span style="background:#fff;border:1px solid #ede8de;padding:5px 9px;border-radius:999px;font-size:9px;">Signature</span>
+          <span style="background:#fff;border:1px solid #ede8de;padding:5px 9px;border-radius:999px;font-size:9px;">Atelier</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          ${[1,2,3,4].map(i => `<div style="aspect-ratio:4/5;border-radius:8px;background:url('assets/collections/${['perla-venata-slab','sage-slab','luminous-gold-slab','marquina-noir-slab'][i-1]}.jpg') center/cover;position:relative;"><div style="position:absolute;left:8px;bottom:8px;color:#fff;font-family:'DM Serif Display';font-size:13px;">${['Perla Venata','Sage','Luminous','Marquina'][i-1]}</div></div>`).join('')}
+        </div>
+      </div>`;
+    if (kind === 'series') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 14px 0;">
+        <div style="font-size:9px;color:#8a8378;letter-spacing:0.14em;">CATALOG › SIGNATURE</div>
+        <div style="font-family:'DM Serif Display';font-size:22px;margin:6px 0 12px;">Signature</div>
+        <div style="aspect-ratio:16/9;border-radius:8px;background:url('assets/imagery/hero-island-calacatta.png') center/cover;margin-bottom:14px;"></div>
+        ${['Calacatta','Statuario','Carrara'].map((s,i) => `
+          <div style="display:flex;gap:10px;background:#fff;border:1px solid #ede8de;border-radius:8px;padding:10px;margin-bottom:8px;">
+            <div style="width:50px;height:50px;border-radius:6px;background:url('assets/collections/${['blaze-slab','perla-venata-slab','sage-slab'][i]}.jpg') center/cover;"></div>
+            <div><div style="font-weight:600;font-size:12px;">${s}</div><div style="font-size:9px;color:#8a8378;letter-spacing:0.14em;">8 SURFACES</div></div>
+          </div>`).join('')}
+      </div>`;
+    if (kind === 'grid') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 14px 0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-family:'DM Serif Display';font-size:18px;">All surfaces</div>
+          <div style="display:flex;gap:8px;font-size:10px;"><span style="border:1px solid #ede8de;padding:4px 8px;border-radius:6px;">⚙ 3</span><span style="font-size:10px;color:#8a8378;">Sort ▾</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          ${[1,2,3,4,5,6].map(i => `<div style="aspect-ratio:1;border-radius:8px;background:url('assets/collections/${['narina-grey-slab','perla-venata-slab','blaze-slab','sage-slab','luminous-gold-slab','marquina-noir-slab'][i-1]}.${i===1?'png':'jpg'}') center/cover;position:relative;"><div style="position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,0.9);font-size:9px;display:flex;align-items:center;justify-content:center;">♡</div></div>`).join('')}
+        </div>
+      </div>`;
+    if (kind === 'detail') return `
+      <div class="ms" style="height:100%;background:#faf8f5;position:relative;overflow:hidden;">
+        <div style="height:55%;background:url('assets/imagery/hero-island-calacatta.png') center/cover;position:relative;">
+          <div style="position:absolute;top:14px;left:12px;background:rgba(15,15,15,0.6);color:#fff;padding:4px 8px;border-radius:999px;font-size:8px;letter-spacing:0.16em;">01/06 · SLAB</div>
+          <div style="position:absolute;top:14px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(15,15,15,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;">♡</div>
+        </div>
+        <div style="padding:14px;">
+          <div style="font-size:8px;color:#b8935a;letter-spacing:0.22em;">SIGNATURE · ARTISAN</div>
+          <div style="font-family:'DM Serif Display';font-size:24px;line-height:1;margin-top:4px;">Luminous Gold</div>
+          <div style="font-size:10px;color:#3d3a35;margin-top:8px;line-height:1.5;">Sun on stone — gold veining drawn through warm cream...</div>
+          <div style="margin-top:14px;background:#1a1a1a;color:#fff;text-align:center;padding:10px;border-radius:8px;font-size:10px;letter-spacing:0.16em;">REQUEST SAMPLE</div>
+        </div>
+      </div>`;
+    if (kind === 'filter') return `
+      <div class="ms" style="height:100%;background:rgba(0,0,0,0.4);display:flex;align-items:flex-end;">
+        <div style="background:#fff;width:100%;border-radius:20px 20px 0 0;padding:20px 18px;">
+          <div style="width:36px;height:4px;background:#ede8de;border-radius:2px;margin:0 auto 12px;"></div>
+          <div style="font-family:'DM Serif Display';font-size:18px;margin-bottom:14px;">Filters</div>
+          <div style="font-size:9px;color:#8a8378;letter-spacing:0.18em;margin-bottom:6px;">COLOR</div>
+          <div style="display:flex;gap:6px;margin-bottom:14px;">
+            ${['#fff','#1a1a1a','#e8d4a8','#888','#cfa45a','#5d8a6a'].map(c => `<span style="width:26px;height:26px;border-radius:50%;background:${c};border:1px solid #ede8de;"></span>`).join('')}
+          </div>
+          <div style="font-size:9px;color:#8a8378;letter-spacing:0.18em;margin-bottom:6px;">FINISH</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${['Polished','Honed','Matte','Leathered'].map((f,i) => `<span style="border:1px solid ${i===0?'#1a1a1a':'#ede8de'};background:${i===0?'#1a1a1a':'#fff'};color:${i===0?'#fff':'#3d3a35'};padding:5px 10px;border-radius:999px;font-size:9px;">${f}</span>`).join('')}
+          </div>
+          <div style="margin-top:20px;background:#1a1a1a;color:#fff;text-align:center;padding:12px;border-radius:8px;font-size:11px;letter-spacing:0.14em;">SHOW 24 SURFACES</div>
+        </div>
+      </div>`;
+    if (kind === 'quote') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 14px;">
+        <div style="font-size:9px;color:#b8935a;letter-spacing:0.22em;">REQUEST SAMPLE</div>
+        <div style="font-family:'DM Serif Display';font-size:22px;margin:6px 0 14px;">Get a sample</div>
+        <div style="display:flex;gap:10px;background:#fff;border:1px solid #ede8de;border-radius:8px;padding:10px;margin-bottom:14px;">
+          <div style="width:42px;height:42px;border-radius:6px;background:url('assets/imagery/hero-kitchen-luminous.png') center/cover;"></div>
+          <div><div style="font-weight:600;font-size:12px;">Luminous Gold</div><div style="font-size:9px;color:#8a8378;letter-spacing:0.14em;">SIGNATURE</div></div>
+        </div>
+        <div style="font-size:9px;color:#6b6358;margin-bottom:6px;">SAMPLE SIZE</div>
+        <div style="display:flex;gap:5px;margin-bottom:14px;">
+          ${['100','150','300'].map((s,i) => `<span style="background:${i===1?'#1a1a1a':'#fff'};color:${i===1?'#fff':'#3d3a35'};border:1px solid ${i===1?'#1a1a1a':'#ede8de'};padding:5px 10px;border-radius:999px;font-size:9px;">${s}mm</span>`).join('')}
+        </div>
+        <div style="border-bottom:1px solid #ede8de;padding:8px 0;font-size:10px;color:#8a8378;">Shipping address</div>
+        <div style="margin-top:24px;background:#1a1a1a;color:#fff;text-align:center;padding:12px;border-radius:8px;font-size:11px;letter-spacing:0.16em;">SUBMIT REQUEST</div>
+      </div>`;
+    if (kind === 'gallery') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 14px;">
+        <div style="font-family:'DM Serif Display';font-size:22px;margin-bottom:12px;">Project gallery</div>
+        <div style="display:flex;gap:5px;margin-bottom:12px;overflow:hidden;">
+          ${['All','Hotel','Residence','Commercial'].map((p,i) => `<span style="background:${i===0?'#1a1a1a':'#fff'};color:${i===0?'#fff':'#3d3a35'};border:1px solid ${i===0?'#1a1a1a':'#ede8de'};padding:5px 9px;border-radius:999px;font-size:9px;">${p}</span>`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          ${['hero-island-calacatta','hero-bath-verde','hero-floor-frost','hero-living-marquina'].map((im,i) => `<div style="aspect-ratio:${i%2?'3/4':'4/5'};border-radius:8px;background:url('assets/imagery/${im}.png') center/cover;position:relative;"><div style="position:absolute;left:8px;bottom:8px;color:#fff;"><div style="font-family:'DM Serif Display';font-size:11px;">${['Taj Lake Palace','Bandra Apartment','Gurgaon Office','Goa Villa'][i]}</div><div style="font-size:8px;color:rgba(255,255,255,0.8);">${['Udaipur','Mumbai','Delhi NCR','Goa'][i]}</div></div></div>`).join('')}
+        </div>
+      </div>`;
+    if (kind === 'project-detail') return `
+      <div class="ms" style="height:100%;background:#faf8f5;">
+        <div style="height:200px;background:url('assets/imagery/hero-backsplash-statuario.png') center/cover;"></div>
+        <div style="padding:14px;">
+          <div style="font-size:9px;color:#b8935a;letter-spacing:0.22em;">RESIDENTIAL · MUMBAI</div>
+          <div style="font-family:'DM Serif Display';font-size:22px;margin-top:4px;">Bandra Apartment</div>
+          <div style="font-size:10px;color:#8a8378;margin-top:6px;">Studio Lotus · 2024 · 220 m²</div>
+          <div style="font-size:11px;color:#3d3a35;margin-top:12px;line-height:1.6;">A reimagining of the post-war Bombay flat — all stone, all light...</div>
+          <div style="font-size:9px;color:#6b6358;letter-spacing:0.18em;margin-top:18px;">SLABS USED</div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            ${[1,2,3].map(i => `<div style="width:50px;height:50px;border-radius:6px;background:url('assets/collections/${['sage-slab','perla-venata-slab','narina-grey-slab'][i-1]}.${i===3?'png':'jpg'}') center/cover;"></div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    if (kind === 'visualizer') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:14px;">
+        <div style="display:flex;gap:5px;margin-bottom:10px;">
+          <span style="background:#1a1a1a;color:#fff;padding:5px 10px;border-radius:999px;font-size:9px;">Preset</span>
+          <span style="background:#fff;border:1px solid #ede8de;padding:5px 10px;border-radius:999px;font-size:9px;">Upload</span>
+        </div>
+        <div style="aspect-ratio:4/5;border-radius:10px;background:url('assets/imagery/hero-bath-verde.png') center/cover;position:relative;margin-bottom:12px;">
+          <div style="position:absolute;left:10px;bottom:10px;right:10px;background:rgba(15,15,15,0.6);padding:8px;border-radius:6px;display:flex;gap:8px;align-items:center;">
+            <div style="width:32px;height:32px;border-radius:4px;background:url('assets/collections/luminous-gold-slab.jpg') center/cover;"></div>
+            <div style="flex:1;color:#fff;"><div style="font-size:11px;font-weight:600;">Luminous Gold</div><div style="font-size:8px;opacity:0.7;letter-spacing:0.14em;">APPLIED TO COUNTERTOP</div></div>
+            <span style="color:#b8935a;font-size:9px;letter-spacing:0.16em;">SAVE</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;overflow:hidden;">
+          ${['perla-venata-slab','blaze-slab','sage-slab','marquina-noir-slab'].map(s => `<div style="width:38px;height:38px;border-radius:50%;background:url('assets/collections/${s}.jpg') center/cover;border:1px solid #ede8de;"></div>`).join('')}
+        </div>
+      </div>`;
+    if (kind === 'compare') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:14px;">
+        <div style="font-family:'DM Serif Display';font-size:18px;margin-bottom:10px;">Compare</div>
+        <div style="aspect-ratio:1;border-radius:10px;position:relative;overflow:hidden;margin-bottom:12px;">
+          <div style="position:absolute;inset:0;background:url('assets/imagery/hero-floor-frost.png') center/cover;clip-path:polygon(0 0,50% 0,50% 100%,0 100%);"></div>
+          <div style="position:absolute;inset:0;background:url('assets/imagery/hero-table-marquina.png') center/cover;clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%);"></div>
+          <div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;transform:translateX(-50%);"></div>
+          <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;">⇆</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;">
+          <div><div style="font-weight:600;">Luminous Gold</div><div style="color:#8a8378;font-size:9px;">Polished · 20mm</div></div>
+          <div style="text-align:right;"><div style="font-weight:600;">Marquina Noir</div><div style="color:#8a8378;font-size:9px;">Honed · 20mm</div></div>
+        </div>
+      </div>`;
+    if (kind === 'locator') return `
+      <div class="ms" style="height:100%;background:#faf8f5;">
+        <div style="height:160px;background:linear-gradient(135deg,#f3eee7,#e8e4dd);position:relative;">
+          ${[[30,40],[58,28],[72,62],[20,72],[48,80]].map(([x,y],i) => `<div style="position:absolute;left:${x}%;top:${y}%;width:${i===0?16:10}px;height:${i===0?16:10}px;border-radius:50%;background:${i===0?'#b8935a':'#1a1a1a'};border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:${i===0?'0 0 0 6px rgba(184,147,90,0.3)':'none'};"></div>`).join('')}
+          <div style="position:absolute;top:10px;left:10px;background:#fff;padding:5px 10px;border-radius:999px;font-size:9px;letter-spacing:0.14em;">📍 NEW DELHI</div>
+        </div>
+        <div style="padding:12px;">
+          <div style="font-size:9px;color:#b8935a;letter-spacing:0.22em;margin-bottom:8px;">5 NEARBY</div>
+          ${['Glowstone Studio Delhi','Surface Atelier Gurgaon','The Stone House Noida'].map((n,i) => `
+            <div style="background:${i===0?'#fff':'transparent'};border:1px solid ${i===0?'#b8935a':'#ede8de'};border-radius:8px;padding:10px;margin-bottom:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;">${n} <span style="color:#b8935a;font-size:9px;">${[2.4,4.1,8.2][i]}km</span></div>
+              <div style="font-size:9px;color:#8a8378;margin-top:2px;">★ 4.${[8,7,9][i]} · +91 ${['98100','98765','99887'][i]} 22${10+i}5</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    if (kind === 'care') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 14px;">
+        <div style="font-size:9px;color:#b8935a;letter-spacing:0.22em;">CARE & MAINTENANCE</div>
+        <div style="font-family:'DM Serif Display';font-size:22px;line-height:1.05;margin:6px 0 14px;">Engineered to<br/>last a <span style="font-style:italic;color:#b8935a;">lifetime</span></div>
+        ${['Daily cleaning','Spills & stains','What to avoid','Repolishing'].map((t,i) => `
+          <div style="background:#fff;border:1px solid #ede8de;border-radius:8px;padding:12px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;gap:10px;align-items:center;font-size:11px;font-weight:600;"><span style="width:22px;height:22px;border-radius:4px;background:#f3eee7;color:#b8935a;display:flex;align-items:center;justify-content:center;font-size:10px;">${['✦','✦','⚠','◆'][i]}</span>${t}</div>
+            <span style="color:#8a8378;font-size:10px;">▾</span>
+          </div>`).join('')}
+      </div>`;
+    if (kind === 'catalogs') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 14px;">
+        <div style="font-size:9px;color:#b8935a;letter-spacing:0.22em;">LIBRARY</div>
+        <div style="font-family:'DM Serif Display';font-size:22px;margin:6px 0 14px;">Brochures & guides</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          ${['hero-island-calacatta','hero-bath-verde','hero-table-marquina','hero-floor-frost'].map((im,i) => `
+            <div style="background:#fff;border:1px solid #ede8de;border-radius:8px;overflow:hidden;">
+              <div style="aspect-ratio:3/4;background:url('assets/imagery/${im}.png') center/cover;position:relative;">
+                <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,0.7));"></div>
+                <div style="position:absolute;left:8px;bottom:6px;right:8px;color:#fff;font-family:'DM Serif Display';font-size:11px;">${['Brand 2026','Signature','Tech Specs','Care Guide'][i]}</div>
+              </div>
+              <div style="padding:8px;text-align:center;font-size:9px;color:#b8935a;letter-spacing:0.18em;border-top:1px solid #ede8de;">PDF ↓</div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+    if (kind === 'profile') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 14px;text-align:center;">
+        <div style="width:60px;height:60px;border-radius:50%;background:#b8935a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;margin:0 auto 10px;">PS</div>
+        <div style="font-size:16px;font-weight:600;">Priya Sharma</div>
+        <div style="font-size:9px;color:#b8935a;letter-spacing:0.18em;margin-top:3px;">HOMEOWNER</div>
+        <div style="display:flex;justify-content:space-around;margin:18px 0;padding:12px 0;border-top:1px solid #ede8de;border-bottom:1px solid #ede8de;">
+          ${[['12','SAVED'],['3','REQUESTS'],['2','PROJECTS']].map(([n,l]) => `<div><div style="font-family:'DM Serif Display';font-size:18px;">${n}</div><div style="font-size:8px;letter-spacing:0.14em;color:#8a8378;">${l}</div></div>`).join('')}
+        </div>
+        ${['Saved surfaces','My requests','Downloaded catalogs','Language · English','Sign out'].map(r => `<div style="text-align:left;padding:11px 0;border-bottom:1px solid #ede8de;font-size:11px;display:flex;justify-content:space-between;">${r}<span style="color:#8a8378;">›</span></div>`).join('')}
+      </div>`;
+    if (kind === 'saved') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 14px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;">
+          <div style="font-family:'DM Serif Display';font-size:22px;">Projects</div>
+          <span style="background:#1a1a1a;color:#fff;padding:5px 9px;border-radius:6px;font-size:9px;letter-spacing:0.16em;">+ NEW</span>
+        </div>
+        ${[['Bandra Apartment','3 rooms · 7 slabs','hero-island-calacatta'],['Goa Villa','5 rooms · 12 slabs','hero-bath-verde'],['Office Pune','2 rooms · 4 slabs','hero-backsplash-statuario']].map(([n,m,im]) => `
+          <div style="background:#fff;border:1px solid #ede8de;border-radius:10px;padding:8px;margin-bottom:8px;display:flex;gap:10px;">
+            <div style="width:60px;height:60px;border-radius:6px;background:url('assets/imagery/${im}.png') center/cover;"></div>
+            <div><div style="font-size:13px;font-weight:600;">${n}</div><div style="font-size:9px;color:#8a8378;letter-spacing:0.14em;margin-top:2px;">${m.toUpperCase()}</div></div>
+          </div>`).join('')}
+      </div>`;
+    if (kind === 'pro') return `
+      <div class="ms" style="height:100%;background:#faf8f5;padding:24px 14px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <span style="background:#b8935a;color:#fff;padding:3px 8px;border-radius:4px;font-size:8px;letter-spacing:0.16em;">VERIFIED</span>
+          <span style="font-size:9px;color:#8a8378;">IIA · 24-87</span>
+        </div>
+        <div style="font-family:'DM Serif Display';font-size:20px;line-height:1.1;">Studio Lotus<br/><span style="font-style:italic;color:#b8935a;font-size:14px;">Architect Portal</span></div>
+        <div style="display:flex;gap:5px;margin:14px 0;overflow:hidden;">
+          ${['Pricing','Tech library','Orders','BD chat'].map((t,i) => `<span style="background:${i===0?'#1a1a1a':'#fff'};color:${i===0?'#fff':'#3d3a35'};border:1px solid ${i===0?'#1a1a1a':'#ede8de'};padding:5px 9px;border-radius:999px;font-size:9px;">${t}</span>`).join('')}
+        </div>
+        ${['Luminous Gold','Marquina Noir','Frost White'].map((n,i) => `
+          <div style="background:#fff;border:1px solid #ede8de;border-radius:8px;padding:9px;margin-bottom:6px;display:flex;justify-content:space-between;font-size:11px;">
+            <span>${n}</span><span class="ap-status ok" style="font-size:5px;">Tier 2 access</span>
+          </div>`).join('')}
+      </div>`;
+    return `<div class="ms" style="height:100%;background:#faf8f5;display:flex;align-items:center;justify-content:center;color:#8a8378;font-size:11px;">${kind}</div>`;
+  };
+
+  const buildScreenPage = (s, num) => {
+    const uiHtml = s.ui.map(f => `<li>${f}</li>`).join('');
+    const techHtml = s.tech.map(f => `<li>${f}</li>`).join('');
+    const isOdd = num % 2;
+    return `
+      <section class="page">
+        <div class="page-header">
+          <div class="wm">GLOW<em>·</em>STONE</div>
+          <div class="page-num">${String(num).padStart(2,'0')} · Screen ${s.id}</div>
+        </div>
+        <div class="screen-block ${isOdd ? '' : 'right-frame'}">
+          ${isOdd ? `<div class="phone-frame"><div class="phone-screen">${Mockup(s.mockup)}</div></div>` : ''}
+          <div>
+            <div class="eyebrow">Screen ${s.id} · ${s.tagline}</div>
+            <h3 class="screen-title">${s.name}</h3>
+            <p class="lede" style="margin-top: 14px;">${s.purpose}</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px;">
+              <div>
+                <h4>UI elements</h4>
+                <ul class="bullets">${uiHtml}</ul>
+              </div>
+              <div>
+                <h4>Behaviour & tech</h4>
+                <ul class="bullets">${techHtml}</ul>
+              </div>
+            </div>
+            <h4 style="margin-top: 22px;">Key features on this screen</h4>
+            <div style="margin-top: 8px;">
+              ${s.features.map(f => `<span class="tag gold">${f}</span>`).join('')}
+            </div>
+          </div>
+          ${!isOdd ? `<div class="phone-frame"><div class="phone-screen">${Mockup(s.mockup)}</div></div>` : ''}
+        </div>
+        <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>${String(num).padStart(2,'0')}</span></div>
+      </section>
+    `;
+  };
+
+  const buildProductDetailSpecPage = (num) => `
+    <section class="page">
+      <div class="page-header">
+        <div class="wm">GLOW<em>·</em>STONE</div>
+        <div class="page-num">${String(num).padStart(2,'0')} · Screen 10b</div>
+      </div>
+      <div class="eyebrow">Screen 10 — continued · Specifications data model</div>
+      <h3 class="screen-title">Product detail · <em>spec sheet</em></h3>
+      <p class="lede" style="margin-top: 12px;">Every field shown on the product page, with the exact data, units, and example values for one slab — <b>Luminous Gold</b>.</p>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 26px;">
+        <!-- LEFT: Selectors -->
+        <div>
+          <h4>Variant selectors (live, on page)</h4>
+          <div class="spec-card" style="margin-top: 10px;">
+            <div style="font-size: 10px; letter-spacing: 0.18em; color: #6b6358; margin-bottom: 6px;">THICKNESS</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <span class="tag" style="opacity: 0.4;">12mm</span>
+              <span class="tag">18mm</span>
+              <span class="tag dark">20mm</span>
+              <span class="tag">30mm</span>
+            </div>
+            <div style="font-size: 10px; color: #8a8378; margin-top: 8px; line-height: 1.5;">12mm = wall &amp; light vertical only · 18mm = standard wall · 20mm = countertop default · 30mm = heavy-use commercial.</div>
+          </div>
+
+          <div class="spec-card" style="margin-top: 10px;">
+            <div style="font-size: 10px; letter-spacing: 0.18em; color: #6b6358; margin-bottom: 6px;">FINISH</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <span class="tag dark">Polished</span>
+              <span class="tag">Honed</span>
+              <span class="tag">Matte</span>
+              <span class="tag">Leathered</span>
+              <span class="tag">Brushed</span>
+            </div>
+            <div style="font-size: 10px; color: #8a8378; margin-top: 8px; line-height: 1.5;">Each finish has a 1cm swatch preview that swaps the carousel images.</div>
+          </div>
+
+          <div class="spec-card" style="margin-top: 10px;">
+            <div style="font-size: 10px; letter-spacing: 0.18em; color: #6b6358; margin-bottom: 6px;">SLAB SIZE</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <span class="tag">Standard 3050 × 1400 mm</span>
+              <span class="tag dark">Jumbo 3200 × 1600 mm</span>
+              <span class="tag">XL 3400 × 1800 mm</span>
+            </div>
+          </div>
+
+          <div class="spec-card" style="margin-top: 10px;">
+            <div style="font-size: 10px; letter-spacing: 0.18em; color: #6b6358; margin-bottom: 6px;">EDGE PROFILES</div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <span class="tag">Eased</span>
+              <span class="tag">Bullnose</span>
+              <span class="tag">Half-bullnose</span>
+              <span class="tag">Ogee</span>
+              <span class="tag">Bevel</span>
+              <span class="tag">Mitered</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Specs Table -->
+        <div>
+          <h4>Full specifications table (16 fields)</h4>
+          <table class="features" style="margin-top: 10px;">
+            <tbody>
+              <tr><td><b>Product code</b></td><td>GS-201</td></tr>
+              <tr><td><b>Collection · Series</b></td><td>Signature · Artisan</td></tr>
+              <tr><td><b>Material type</b></td><td>Engineered Quartz (93% natural quartz, 7% resin + pigment)</td></tr>
+              <tr><td><b>Origin</b></td><td>Made in India · Morbi, Gujarat</td></tr>
+              <tr><td><b>Available thicknesses</b></td><td>12mm · 18mm · 20mm · 30mm</td></tr>
+              <tr><td><b>Available finishes</b></td><td>Polished · Honed · Matte · Leathered · Brushed</td></tr>
+              <tr><td><b>Slab dimensions</b></td><td>3050×1400 · 3200×1600 · 3400×1800 mm</td></tr>
+              <tr><td><b>Coverage per slab</b></td><td>4.27 m² · 5.12 m² · 6.12 m²</td></tr>
+              <tr><td><b>Slab weight</b></td><td>~14 kg / m² @ 20mm thickness</td></tr>
+              <tr><td><b>Density</b></td><td>2.4 g/cm³</td></tr>
+              <tr><td><b>Water absorption</b></td><td>&lt; 0.02% (BIS 15622)</td></tr>
+              <tr><td><b>Flexural strength</b></td><td>≥ 50 MPa</td></tr>
+              <tr><td><b>Mohs hardness</b></td><td>7</td></tr>
+              <tr><td><b>Heat resistance</b></td><td>Up to 150°C (use trivet beyond)</td></tr>
+              <tr><td><b>Stain resistance</b></td><td>Class A (per EN 14617-10)</td></tr>
+              <tr><td><b>Lead time</b></td><td>In stock · 3–5 days from Mumbai warehouse</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h4 style="margin-top: 28px;">About — three-part description block</h4>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 10px;">
+        <div class="spec-card">
+          <div style="font-size: 10px; letter-spacing: 0.22em; color: #b8935a; margin-bottom: 8px;">STORY</div>
+          <p style="font-size: 12px; line-height: 1.6;">Sun on stone — gold veining drawn through warm cream, designed to bring the warmth of late-afternoon light into kitchens, vanities and feature walls. A hero surface for spaces that want presence without austerity.</p>
+        </div>
+        <div class="spec-card">
+          <div style="font-size: 10px; letter-spacing: 0.22em; color: #b8935a; margin-bottom: 8px;">ORIGIN</div>
+          <p style="font-size: 12px; line-height: 1.6;">Engineered at our Morbi facility from 93% Indian quartz aggregate, bound with non-yellowing UV-stable resin. Pigment-matched in batches of 200 slabs to ensure tonal consistency across large projects.</p>
+        </div>
+        <div class="spec-card">
+          <div style="font-size: 10px; letter-spacing: 0.22em; color: #b8935a; margin-bottom: 8px;">CHARACTER</div>
+          <p style="font-size: 12px; line-height: 1.6;">Bookmatchable in 4-slab sets. Veining is randomized — each slab is unique, so we recommend physical viewing for precise specification. Performs best under warm-white lighting (2700–3000K).</p>
+        </div>
+      </div>
+
+      <h4 style="margin-top: 26px;">Use cases · Certifications · Care preview</h4>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 10px;">
+        <div class="spec-card">
+          <div style="font-size: 10px; letter-spacing: 0.22em; color: #b8935a; margin-bottom: 8px;">USE CASES</div>
+          <div><span class="tag gold">Kitchen countertop</span><span class="tag gold">Vanity</span><span class="tag gold">Backsplash</span><span class="tag">Wall cladding</span><span class="tag">Feature wall</span><span class="tag" style="opacity:0.5;">Flooring (light use)</span></div>
+        </div>
+        <div class="spec-card">
+          <div style="font-size: 10px; letter-spacing: 0.22em; color: #b8935a; margin-bottom: 8px;">CERTIFICATIONS</div>
+          <ul class="checks" style="font-size: 12px;">
+            <li>NSF 51 — food contact safe</li>
+            <li>Greenguard Gold — low emissions</li>
+            <li>ISO 9001:2015 — quality management</li>
+            <li>BIS 15622 — Indian standard</li>
+          </ul>
+        </div>
+        <div class="spec-card">
+          <div style="font-size: 10px; letter-spacing: 0.22em; color: #b8935a; margin-bottom: 8px;">CARE PREVIEW</div>
+          <ul class="checks" style="font-size: 12px;">
+            <li>Daily: warm water + neutral pH soap</li>
+            <li>Avoid: acid cleaners, bleach, abrasives</li>
+            <li>Spills: wipe within 1 hour</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="page-footer"><span>Glowstone — App Spec v1.0</span><span>${String(num).padStart(2,'0')} · Screen 10 continued</span></div>
+    </section>
+  `;
+
+  const container = document.getElementById('screen-pages');
+  let pageNum = 6;
+  const html = SCREENS.map(s => {
+    const main = buildScreenPage(s, pageNum++);
+    if (s.richSpecs) {
+      return main + buildProductDetailSpecPage(pageNum++);
+    }
+    return main;
+  }).join('');
+  container.innerHTML = html;
+</script>
+
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "preset": "Ivory & Brass",
+  "displayFont": "DM Serif Display",
+  "italicFont": "EB Garamond",
+  "bodyFont": "Manrope",
+  "bg": "#f5f1e8",
+  "page": "#ffffff",
+  "card": "#faf6ed",
+  "text": "#1a1612",
+  "textMuted": "#3d3a35",
+  "accent": "#b8935a",
+  "border": "#e8ddc8"
+}/*EDITMODE-END*/;
+
+const PRESETS = {
+  'Obsidian Gold':   { bg:'#050505', page:'#0e0e0e', card:'#161310', text:'#f5f1e8', textMuted:'#ddd5c4', accent:'#d4ad72', border:'#3a3225' },
+  'Ivory & Brass':   { bg:'#f5f1e8', page:'#ffffff', card:'#faf6ec', text:'#1a1612', textMuted:'#5a5246', accent:'#a87b3a', border:'#e2d9c4' },
+  'Carrara White':   { bg:'#eeeae3', page:'#ffffff', card:'#f5f0e6', text:'#181818', textMuted:'#555048', accent:'#1a1a1a', border:'#d8d2c4' },
+  'Marquina Noir':   { bg:'#0a0a0a', page:'#141414', card:'#1c1815', text:'#ffffff', textMuted:'#cfc8b8', accent:'#e8c98a', border:'#2e2820' },
+  'Emerald Marble':  { bg:'#0a1410', page:'#0f1c16', card:'#13241c', text:'#eef5ee', textMuted:'#c4d4c8', accent:'#c9a96a', border:'#1f3328' },
+  'Sandstone':       { bg:'#1a1410', page:'#241c14', card:'#2a2018', text:'#f4ebd8', textMuted:'#d4c8b0', accent:'#e8a55c', border:'#3d2f20' },
+  'Royal Indigo':    { bg:'#0c0e1a', page:'#141728', card:'#1a1d33', text:'#f0eef8', textMuted:'#c8c4d8', accent:'#d4a368', border:'#2a2d4a' },
+  'Bone & Charcoal': { bg:'#1a1a1a', page:'#222', card:'#2a2a2a', text:'#f0ebe2', textMuted:'#c8c2b6', accent:'#e6cc8a', border:'#3a3a3a' },
+};
+
+const FONT_OPTS_DISPLAY = ['DM Serif Display','Playfair Display','Cormorant Garamond','Bodoni Moda','Italiana','Cinzel','Libre Caslon Display','Marcellus'];
+const FONT_OPTS_ITALIC  = ['Cormorant Garamond','Playfair Display','EB Garamond','Italiana','Crimson Pro','DM Serif Display'];
+const FONT_OPTS_BODY    = ['Manrope','Inter','Outfit','DM Sans','Work Sans','Jost','Plus Jakarta Sans','Public Sans'];
+
+function loadFonts(d, i, b) {
+  const families = [d, i, b].filter((v,idx,arr)=>arr.indexOf(v)===idx);
+  const url = 'https://fonts.googleapis.com/css2?' +
+    families.map(f => 'family=' + f.replace(/ /g,'+') + ':wght@300;400;500;600;700').join('&') +
+    '&display=swap';
+  let link = document.getElementById('fonts-link');
+  if (link.href !== url) link.href = url;
+}
+
+function applyTheme(t) {
+  const r = document.documentElement.style;
+  r.setProperty('--gs-bg', t.bg);
+  r.setProperty('--gs-page', t.page);
+  r.setProperty('--gs-card', t.card);
+  r.setProperty('--gs-text', t.text);
+  r.setProperty('--gs-text-muted', t.textMuted);
+  r.setProperty('--gs-accent', t.accent);
+  r.setProperty('--gs-accent-soft', t.accent);
+  r.setProperty('--gs-border', t.border);
+  r.setProperty('--gs-display', `'${t.displayFont}'`);
+  r.setProperty('--gs-italic', `'${t.italicFont}'`);
+  r.setProperty('--gs-body', `'${t.bodyFont}'`);
+  loadFonts(t.displayFont, t.italicFont, t.bodyFont);
+
+  // override inline styles for the most common tokens
+  const map = [
+    ['#b8935a', t.accent], ['#d4ad72', t.accent], ['#d4b872', t.accent], ['#e8c98a', t.accent],
+    ['#faf8f5', t.card], ['#fff', t.bg === '#050505' || t.bg === '#0a0a0a' || t.bg === '#0c0e1a' || t.bg === '#1a1a1a' || t.bg === '#1a1410' || t.bg === '#0a1410' ? t.text : '#ffffff'],
+    ['#1a1a1a', t.bg],
+    ['#6b6358', t.textMuted], ['#8a8378', t.textMuted],
+    ['#ede8de', t.border], ['#e8e4dd', t.border], ['#e0dbd1', t.border],
+  ];
+  document.querySelectorAll('[style]').forEach(el => {
+    if (el.dataset.gsOriginalStyle === undefined) el.dataset.gsOriginalStyle = el.getAttribute('style');
+    let s = el.dataset.gsOriginalStyle;
+    map.forEach(([from, to]) => { s = s.split(from).join(to); });
+    el.setAttribute('style', s);
+  });
+}
+
+function App() {
+  const { TweaksPanel, useTweaks, TweakSection, TweakSelect, TweakColor } = window;
+  const [tw, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  React.useEffect(() => {
+    applyTheme(tw);
+  }, [tw]);
+
+  const applyPreset = (name) => {
+    const p = PRESETS[name];
+    if (!p) return;
+    setTweak({ preset: name, ...p });
+  };
+
+  return (
+    <TweaksPanel title="Tweaks · Theme">
+      <TweakSection title="Preset">
+        <TweakSelect label="Color preset" value={tw.preset}
+          options={Object.keys(PRESETS)}
+          onChange={applyPreset} />
+      </TweakSection>
+      <TweakSection title="Fonts">
+        <TweakSelect label="Display (titles)" value={tw.displayFont} options={FONT_OPTS_DISPLAY} onChange={v=>setTweak('displayFont', v)} />
+        <TweakSelect label="Italic accent" value={tw.italicFont} options={FONT_OPTS_ITALIC} onChange={v=>setTweak('italicFont', v)} />
+        <TweakSelect label="Body / UI" value={tw.bodyFont} options={FONT_OPTS_BODY} onChange={v=>setTweak('bodyFont', v)} />
+      </TweakSection>
+      <TweakSection title="Colors">
+        <TweakColor label="Page background" value={tw.bg} onChange={v=>setTweak({ bg: v, preset: 'Custom' })} />
+        <TweakColor label="Sheet background" value={tw.page} onChange={v=>setTweak({ page: v, preset: 'Custom' })} />
+        <TweakColor label="Card surface" value={tw.card} onChange={v=>setTweak({ card: v, preset: 'Custom' })} />
+        <TweakColor label="Text" value={tw.text} onChange={v=>setTweak({ text: v, preset: 'Custom' })} />
+        <TweakColor label="Text muted" value={tw.textMuted} onChange={v=>setTweak({ textMuted: v, preset: 'Custom' })} />
+        <TweakColor label="Accent (gold)" value={tw.accent} onChange={v=>setTweak({ accent: v, preset: 'Custom' })} />
+        <TweakColor label="Border" value={tw.border} onChange={v=>setTweak({ border: v, preset: 'Custom' })} />
+      </TweakSection>
+    </TweaksPanel>
+  );
+}
+
+const mount = document.createElement('div');
+mount.id = 'tweaks-mount';
+document.body.appendChild(mount);
+ReactDOM.createRoot(mount).render(<App />);
+
+// apply default theme on first load too (in case Tweaks is off, user still sees current dark theme)
+applyTheme(TWEAK_DEFAULTS);
+</script>
+
+</body>
+</html>

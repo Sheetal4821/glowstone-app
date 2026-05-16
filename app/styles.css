@@ -1,0 +1,219 @@
+/* ============================================================
+   GLOWSTONE APP — shared styles (extends colors_and_type.css)
+   ============================================================ */
+@import url('../colors_and_type.css');
+
+/* ── app-wide base ───────────────────────────────────────── */
+.gs-app, .gs-app * { box-sizing: border-box; }
+.gs-app {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0;
+}
+.gs-app h1, .gs-app h2, .gs-app h3, .gs-app h4, .gs-app p {
+  margin: 0;
+}
+.gs-app button {
+  font-family: var(--font-sans);
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  color: inherit;
+}
+.gs-app input, .gs-app select, .gs-app textarea {
+  font-family: var(--font-sans);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.gs-app::-webkit-scrollbar, .gs-app *::-webkit-scrollbar { width: 0; height: 0; }
+.gs-app, .gs-app * { scrollbar-width: none; }
+
+/* ── direction themes ────────────────────────────────────── */
+/* Direction A — Clarity (light, product-first, American Quartz-inspired) */
+.dir-a {
+  --app-bg: #ffffff;
+  --app-surface: #f7f5f2;
+  --app-surface-2: #eeece8;
+  --app-ink: #111111;
+  --app-ink-2: rgba(17,17,17,0.72);
+  --app-ink-3: rgba(17,17,17,0.52);
+  --app-ink-4: rgba(17,17,17,0.28);
+  --app-accent: #111111;
+  --app-accent-2: #8a7c5d;
+  --app-line: rgba(17,17,17,0.12);
+  --app-line-2: rgba(17,17,17,0.07);
+  --app-chip: #ffffff;
+  --app-radius: 0px;
+  --app-radius-md: 0px;
+  --app-radius-lg: 0px;
+  --app-btn-radius: 0px;
+  --app-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+}
+.dir-a h1, .dir-a h2 { font-family: var(--app-display); letter-spacing: -0.01em; }
+.dir-a .gs-btn { letter-spacing: 0.22em; font-weight: 400; border-radius: 0; font-size: 11px; }
+.dir-a .gs-eyebrow { letter-spacing: 0.32em; font-weight: 400; }
+.dir-a .gs-pill { border-radius: 0; letter-spacing: 0.16em; }
+.dir-a .gs-wordmark { letter-spacing: 0.36em; }
+
+/* Direction B — Atelier (warm cream, editorial, serif display via Metropolis light) */
+.dir-b {
+  --app-bg: #efe8db;
+  --app-surface: #f7f1e6;
+  --app-surface-2: #e6ddcb;
+  --app-ink: #2b231a;
+  --app-ink-2: rgba(43,35,26,0.72);
+  --app-ink-3: rgba(43,35,26,0.48);
+  --app-ink-4: rgba(43,35,26,0.24);
+  --app-accent: #3e2f1f;
+  --app-accent-2: #a68442;
+  --app-line: rgba(43,35,26,0.14);
+  --app-line-2: rgba(43,35,26,0.08);
+  --app-chip: #f7f1e6;
+  --app-radius: 0px;
+  --app-radius-md: 0px;
+  --app-radius-lg: 0px;
+  --app-btn-radius: 0px;
+}
+
+/* Direction C — Obsidian (dark luxury, true Glowstone) */
+.dir-c {
+  --app-bg: #0f0f0f;
+  --app-surface: #1a1a1a;
+  --app-surface-2: #262626;
+  --app-ink: #ebe4d8;
+  --app-ink-2: rgba(235,228,216,0.72);
+  --app-ink-3: rgba(235,228,216,0.48);
+  --app-ink-4: rgba(235,228,216,0.24);
+  --app-accent: #c9a962;
+  --app-accent-2: #c9a962;
+  --app-line: rgba(201,169,98,0.20);
+  --app-line-2: rgba(235,228,216,0.08);
+  --app-chip: #1a1a1a;
+  --app-radius: 2px;
+  --app-radius-md: 4px;
+  --app-radius-lg: 8px;
+  --app-btn-radius: 999px;
+}
+
+/* ── shared atoms ────────────────────────────────────────── */
+.gs-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--app-accent-2);
+  font-weight: 500;
+}
+.gs-divider {
+  height: 1px; background: var(--app-line); width: 100%;
+}
+.gs-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--app-btn-radius);
+  border: 1px solid var(--app-line);
+  background: var(--app-chip);
+  color: var(--app-ink-2);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.gs-pill.is-active {
+  background: var(--app-accent);
+  color: var(--app-bg);
+  border-color: var(--app-accent);
+}
+
+/* Primary CTA button */
+.gs-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border-radius: var(--app-btn-radius);
+  background: var(--app-accent);
+  color: var(--app-bg);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+  transition: transform 0.2s var(--ease-material), opacity 0.2s var(--ease-material);
+}
+.gs-btn:hover { transform: translateY(-1px); }
+.gs-btn:active { transform: translateY(0); opacity: 0.9; }
+.gs-btn.is-ghost {
+  background: transparent;
+  color: var(--app-ink);
+  border: 1px solid var(--app-line);
+}
+.gs-btn.is-gold {
+  background: var(--app-accent-2);
+  color: #0f0f0f;
+}
+
+/* Dir-B overrides — editorial serif-y feel using Metropolis light */
+.dir-b .gs-btn { letter-spacing: 0.28em; border-radius: 0; font-weight: 400; }
+.dir-b .gs-eyebrow { font-weight: 400; letter-spacing: 0.32em; }
+
+/* Dir-C gold accents */
+.dir-c .gs-btn.is-ghost { border-color: var(--app-line); color: var(--app-ink); }
+
+/* Form inputs */
+.gs-field { display: flex; flex-direction: column; gap: 6px; }
+.gs-field label {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--app-ink-3);
+  font-weight: 500;
+}
+.gs-input, .gs-select, .gs-textarea {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--app-line);
+  padding: 10px 0 12px;
+  color: var(--app-ink);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.gs-input:focus, .gs-select:focus, .gs-textarea:focus {
+  border-bottom-color: var(--app-accent);
+}
+.gs-input::placeholder { color: var(--app-ink-4); }
+
+/* Scrollable rail */
+.gs-rail { display: flex; overflow-x: auto; gap: 12px; scroll-snap-type: x mandatory; }
+.gs-rail > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+/* ── wordmark ───────────────────────────────────────────── */
+.gs-wordmark {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--app-ink);
+}
+.gs-wordmark em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--app-accent-2);
+}
+
+/* small utility */
+.gs-cover {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+
+/* animated entrance */
+@keyframes gs-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.gs-fade { animation: gs-fade-up 0.5s var(--ease-smooth) both; }
+.gs-fade-slow { animation: gs-fade-up 0.8s var(--ease-smooth) both; }
+
+/* focus ring (bright gold under dark, muted under light) */
+.gs-focusring:focus-visible { outline: 2px solid var(--app-accent-2); outline-offset: 2px; }

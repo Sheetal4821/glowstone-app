@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Glowstone — App Directions</title>
+<link rel="stylesheet" href="colors_and_type.css" />
+<link rel="stylesheet" href="app/styles.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #f0eee9; }
+  body { font-family: 'Metropolis', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  /* tweaks panel */
+  .tw-panel {
+    position: fixed; right: 16px; bottom: 16px; z-index: 100;
+    width: 280px; background: #1a1a1a; color: #ebe4d8;
+    border: 1px solid rgba(201,169,98,0.3); border-radius: 10px;
+    padding: 16px 18px;
+    font-family: 'Metropolis', sans-serif; font-size: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    display: none;
+  }
+  body.tw-on .tw-panel { display: block; }
+  .tw-title { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: #c9a962; margin-bottom: 14px; }
+  .tw-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .tw-row label { font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(235,228,216,0.5); }
+  .tw-seg { display: flex; gap: 4px; }
+  .tw-seg button { flex: 1; padding: 7px 4px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    background: transparent; border: 1px solid rgba(235,228,216,0.12); color: rgba(235,228,216,0.7); border-radius: 4px; cursor: pointer; }
+  .tw-seg button.on { background: #c9a962; color: #0f0f0f; border-color: #c9a962; }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Tweaks panel -->
+  <div class="tw-panel" id="twPanel">
+    <div class="tw-title">Tweaks</div>
+    <div class="tw-row">
+      <label>Global direction</label>
+      <div class="tw-seg" id="tw-dir">
+        <button data-v="mix">Mix</button>
+        <button data-v="a" class="on">A · Clarity</button>
+        <button data-v="b">B · Atelier</button>
+        <button data-v="c">C · Obsidian</button>
+      </div>
+    </div>
+    <div class="tw-row">
+      <label>Mobile app start screen</label>
+      <div class="tw-seg" id="tw-start">
+        <button data-v="splash">Splash</button>
+        <button data-v="role" class="on">Role</button>
+        <button data-v="home">Home</button>
+      </div>
+    </div>
+    <div class="tw-row">
+      <label>Language label</label>
+      <div class="tw-seg" id="tw-lang">
+        <button data-v="en" class="on">EN</button>
+        <button data-v="hi">हिन्दी</button>
+        <button data-v="gu">ગુ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script src="app/data.js"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="app/screens-auth.jsx"></script>
+  <script type="text/babel" src="app/screens-main.jsx"></script>
+  <script type="text/babel" src="app/phone.jsx"></script>
+  <script type="text/babel" src="app/desktop.jsx"></script>
+
+  <script type="text/babel">
+    const TWEAKS = /*EDITMODE-BEGIN*/{
+      "globalDir": "mix",
+      "startScreen": "role",
+      "language": "en"
+    }/*EDITMODE-END*/;
+
+    const { DesignCanvas, DCSection, DCArtboard, DCPostIt } = window;
+    const { Phone, MobileApp } = window.GS_PHONE;
+    const { DesktopApp } = window.GS_DESKTOP;
+
+    // ─── individual direction frames ───
+    function DirectionBlock({ dir, label, description, startRoute }) {
+      return (
+        <div style={{
+          display: 'flex', flexDirection: 'column', alignItems: 'center',
+          gap: 28, padding: '24px 0',
+        }}>
+          <div style={{ textAlign: 'center', maxWidth: 640 }}>
+            <div style={{ fontSize: 10, letterSpacing: '0.32em', textTransform: 'uppercase', color: '#a68442', marginBottom: 10 }}>{label}</div>
+            <div style={{ fontSize: 26, fontFamily: 'Metropolis', fontWeight: 300, color: '#2a251f', marginBottom: 10 }}>{description.title}</div>
+            <div style={{ fontSize: 13, color: 'rgba(60,50,40,0.65)', lineHeight: 1.7, maxWidth: 520, margin: '0 auto' }}>{description.body}</div>
+          </div>
+          <div style={{ display: 'flex', gap: 40, alignItems: 'flex-start' }}>
+            <Phone>
+              <MobileApp dir={dir} startRoute={startRoute} />
+            </Phone>
+            <div style={{
+              width: 1280, height: 844,
+              borderRadius: 14,
+              background: '#0a0a0a',
+              padding: 10,
+              boxShadow: '0 40px 120px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04)',
+              position: 'relative',
+            }}>
+              {/* macOS chrome */}
+              <div style={{ height: 28, display: 'flex', alignItems: 'center', gap: 6, padding: '0 12px' }}>
+                <span style={{ width: 11, height: 11, borderRadius: '50%', background: '#ff5f57' }} />
+                <span style={{ width: 11, height: 11, borderRadius: '50%', background: '#febc2e' }} />
+                <span style={{ width: 11, height: 11, borderRadius: '50%', background: '#28c840' }} />
+                <span style={{ flex: 1, textAlign: 'center', fontSize: 11, color: 'rgba(235,228,216,0.5)', letterSpacing: '0.14em' }}>glowstone.co.in</span>
+              </div>
+              <div style={{
+                width: '100%', height: 'calc(100% - 28px)',
+                borderRadius: 6, overflow: 'hidden',
+                position: 'relative',
+              }}>
+                <DesktopApp dir={dir} />
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── ONBOARDING FLOW (5 phones in a row) ───
+    function OnboardingFlow({ dir }) {
+      const routes = ['splash', 'role', 'form', 'login', 'home'];
+      const labels = ['1 · Splash', '2 · Role', '3 · Form', '4 · Login', '5 · Home'];
+      return (
+        <div style={{ display: 'flex', gap: 28, alignItems: 'flex-start', padding: '16px 0' }}>
+          {routes.map((r, i) => (
+            <div key={r} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <Phone w={300} h={650}>
+                <MobileApp dir={dir} startRoute={r} />
+              </Phone>
+              <div style={{ fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'rgba(60,50,40,0.7)' }}>{labels[i]}</div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // ─── FEATURES ROW (phones of each main feature) ───
+    function FeatureFlow({ dir }) {
+      const routes = ['home', 'browse', 'detail', 'visualizer', 'dealers', 'catalogs', 'care', 'quote'];
+      const labels = ['Home', 'Browse', 'Slab detail', 'Visualizer', 'Dealers', 'Catalogs', 'Care', 'Quote'];
+      return (
+        <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start', padding: '16px 0', flexWrap: 'nowrap' }}>
+          {routes.map((r, i) => (
+            <div key={r} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <Phone w={280} h={605}>
+                <MobileApp dir={dir} startRoute={r} />
+              </Phone>
+              <div style={{ fontSize: 10, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'rgba(60,50,40,0.7)' }}>{labels[i]}</div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    // Force logged-in state for Feature flow by hacking default
+    // (We'll just reuse the start-route logic; HomeScreen is the entry if loggedIn)
+    // — but MobileApp starts with loggedIn=false. Let's add a prop.
+
+    function App() {
+      const [dir, setDir] = React.useState(TWEAKS.globalDir);
+      const [startScreen, setStart] = React.useState(TWEAKS.startScreen);
+
+      // Tweaks wiring
+      React.useEffect(() => {
+        const handleMsg = (e) => {
+          if (!e.data || !e.data.type) return;
+          if (e.data.type === '__activate_edit_mode') document.body.classList.add('tw-on');
+          if (e.data.type === '__deactivate_edit_mode') document.body.classList.remove('tw-on');
+        };
+        window.addEventListener('message', handleMsg);
+        window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+
+        // segmented control handlers
+        const wire = (id, cb) => {
+          document.querySelectorAll('#' + id + ' button').forEach(b => {
+            b.addEventListener('click', () => {
+              document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.remove('on'));
+              b.classList.add('on');
+              cb(b.dataset.v);
+            });
+          });
+        };
+        wire('tw-dir', v => { setDir(v); window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { globalDir: v } }, '*'); });
+        wire('tw-start', v => { setStart(v); window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { startScreen: v } }, '*'); });
+        wire('tw-lang', v => { window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { language: v } }, '*'); });
+
+        return () => window.removeEventListener('message', handleMsg);
+      }, []);
+
+      // If mix, show all 3 directions stacked. Otherwise show only chosen direction in both sections.
+      const directions = dir === 'mix' ? ['a', 'b', 'c'] : [dir];
+
+      const meta = {
+        a: { label: 'Direction A · Clarity',  title: 'Clean, product-first, American Quartz feel',
+             body: 'Light canvas, near-black type, gold-only accent. Generous whitespace, tight grids. The product is the hero — every surface is photographed without interference.' },
+        b: { label: 'Direction B · Atelier',   title: 'Warm, editorial, cream-paper mood',
+             body: 'Paper-cream surfaces with deep cocoa ink. Sharp rectilinear edges, uppercase tracked typography — a printed lookbook translated to glass.' },
+        c: { label: 'Direction C · Obsidian',  title: 'Dark luxury — the true Glowstone voice',
+             body: 'Near-black canvas with warm gold accents. Full-frame photography, soft cream type. The brand at its most unmistakably Glowstone.' },
+      };
+
+      return (
+        <DesignCanvas>
+          <DCSection id="intro" title="Glowstone — the app, in three voices" subtitle="Phone + desktop, side by side. Every artboard is live: tap buttons, browse slabs, fill the form.">
+            {directions.map(d => (
+              <DCArtboard key={'hero-' + d} id={'hero-' + d} label={meta[d].label} width={1760} height={1000}>
+                <DirectionBlock dir={d} label={meta[d].label} description={meta[d]} startRoute={startScreen} />
+              </DCArtboard>
+            ))}
+          </DCSection>
+
+          <DCSection id="onboarding" title="Onboarding — first open" subtitle="Splash → role picker → role-specific form → (or) existing-user login → home. Each screen live.">
+            {directions.map(d => (
+              <DCArtboard key={'onb-' + d} id={'onb-' + d} label={meta[d].label.split(' · ')[1]} width={1720} height={720}>
+                <OnboardingFlow dir={d} />
+              </DCArtboard>
+            ))}
+          </DCSection>
+
+          <DCSection id="main" title="Main app — the 8 core flows" subtitle="Home, Browse, Slab Detail, Room Visualizer, Dealer Locator, Catalogs, Care & Maintenance, Sample Request. Swap directions in Tweaks.">
+            {directions.map(d => (
+              <DCArtboard key={'feat-' + d} id={'feat-' + d} label={meta[d].label.split(' · ')[1]} width={2520} height={680}>
+                <FeatureFlow dir={d} />
+              </DCArtboard>
+            ))}
+          </DCSection>
+
+          <DCPostIt top={20} left={20} rotate={-3} width={240}>
+            Tap the <b>Tweaks</b> toggle in the toolbar to switch the whole canvas to a single direction, or cycle the mobile start screen.
+          </DCPostIt>
+        </DesignCanvas>
+      );
+    }
+
+    const waitForDeps = () => {
+      if (window.GS_PHONE && window.GS_DESKTOP && window.DesignCanvas) {
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+      } else {
+        setTimeout(waitForDeps, 40);
+      }
+    };
+    waitForDeps();
+  </script>
+</body>
+</html>

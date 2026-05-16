@@ -1,0 +1,221 @@
+/* ============================================================
+   GLOWSTONE — COLORS & TYPOGRAPHY TOKENS
+   Derived from glowstone.co.in (css/style.css, index.html inline)
+   Import this file alongside fonts/metropolis.css.
+   ============================================================ */
+
+@import url('./fonts/metropolis.css');
+
+:root {
+  /* ---------- BRAND COLORS ---------- */
+  /* Foundation — the site runs on a near-black canvas with warm cream copy and gold accents. */
+  --gs-black:          #0f0f0f;  /* primary page background */
+  --gs-black-2:        #1a1a1a;  /* alternating section background */
+  --gs-black-3:        #0a0a0a;  /* footer / deepest recess */
+
+  /* Gold — the workhorse accent. Two tones in use: a warmer "metallic" gold and a brighter hero gold. */
+  --gs-gold:           #c9a962;  /* primary UI/CTA accent (--navbar-accent in source) */
+  --gs-gold-hover:     #d4b872;  /* btn hover */
+  --gs-gold-bright:    #c9a84c;  /* hero eyebrow/italic accent */
+
+  /* Green — used sparingly as a brand mark + 1-word accent (e.g. "Quartz"), mostly in the logo. */
+  --gs-green:          #3aaa8c;
+
+  /* Cream / warm paper — replaces pure white on dark UI. */
+  --gs-cream:          #f5f0ea;  /* warm surface elevated */
+  --gs-cream-2:        #ebe4d8;  /* default body text on dark */
+  --gs-cream-3:        #e8e4df;  /* nav text */
+
+  /* Hero tones — muted so copy stays legible over bright video frames */
+  --gs-hero-head:      #e3dbd0;
+  --gs-hero-copy:      #cfc4b6;
+  --gs-hero-link:      #e8e0d4;
+
+  /* ---------- SEMANTIC FG / BG ---------- */
+  --fg-1:              var(--gs-cream-2);            /* primary body text on dark */
+  --fg-2:              rgba(232, 228, 223, 0.85);    /* secondary paragraph */
+  --fg-3:              rgba(232, 228, 223, 0.60);    /* muted / meta */
+  --fg-4:              rgba(232, 228, 223, 0.45);    /* low contrast / footer legal */
+  --fg-accent:         var(--gs-gold);
+  --fg-link:           var(--gs-gold);
+
+  --bg-1:              var(--gs-black);   /* page */
+  --bg-2:              var(--gs-black-2); /* alt section */
+  --bg-3:              var(--gs-black-3); /* footer */
+  --bg-elevated:       rgba(235, 228, 216, 0.04); /* card/hairline tint on dark */
+  --bg-scrim-top:      rgba(0, 0, 0, 0.42);
+  --bg-scrim-bottom:   rgba(0, 0, 0, 0.52);
+
+  /* ---------- BORDERS ---------- */
+  --border-gold-subtle:   rgba(201, 169, 98, 0.15);
+  --border-gold-faint:    rgba(201, 169, 98, 0.20);
+  --border-gold-strong:   rgba(201, 169, 98, 0.30);
+  --border-cream-faint:   rgba(235, 228, 216, 0.06);
+
+  /* ---------- SHADOWS ---------- */
+  --shadow-nav:        0 4px 20px rgba(0, 0, 0, 0.30);
+  --shadow-card:       0 20px 60px rgba(0, 0, 0, 0.40);
+  --shadow-dropdown:   0 8px 24px rgba(0, 0, 0, 0.40);
+
+  /* ---------- RADII ---------- */
+  --radius-xs:         4px;   /* buttons, inputs, nav pills, skip link */
+  --radius-sm:         6px;   /* small cards (why-love tiles) */
+  --radius-md:         8px;   /* images, section cards */
+  --radius-lg:         12px;  /* brochure card / large feature blocks */
+
+  /* ---------- SPACING SYSTEM ---------- */
+  --space-1:    0.25rem;
+  --space-2:    0.5rem;
+  --space-3:    0.75rem;
+  --space-4:    1rem;
+  --space-5:    1.25rem;
+  --space-6:    1.5rem;
+  --space-8:    2rem;
+  --space-10:   2.5rem;
+  --space-12:   3rem;
+  --space-16:   4rem;    /* small section padding */
+  --space-24:   6rem;    /* standard section padding */
+
+  /* ---------- TYPE — FAMILIES ---------- */
+  --font-sans: 'Metropolis', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* ---------- TYPE — SIZE SCALE ---------- */
+  --font-size-base:   1.0625rem;  /* 17px */
+  --text-micro:       0.6875rem;  /* 11px — smallest small caps */
+  --text-caption:     0.75rem;    /* 12px */
+  --text-small:       0.8125rem;  /* 13px */
+  --text-body:        1.0625rem;  /* 17px */
+  --text-lead:        1.125rem;   /* 18px */
+
+  /* ---------- TYPE — EYEBROW / SECTION LABEL ---------- */
+  /* Tiny uppercase gold labels above every section heading — a Glowstone signature. */
+  --eyebrow-size:       0.80rem;
+  --eyebrow-tracking:   0.25em;
+  --eyebrow-weight:     500;
+  --eyebrow-color:      var(--gs-gold);
+
+  /* ---------- TYPE — HEADINGS ---------- */
+  --h1-size:     clamp(2.40rem, 5.80vw, 4.25rem);  /* hero */
+  --h2-size:     clamp(2.00rem, 4.00vw, 2.75rem);  /* section heading */
+  --h2-feature-size: clamp(1.75rem, 2.50vw, 2.25rem);
+  --h3-size:     1.10rem;
+  --heading-weight:  600;
+  --heading-line:    1.20;
+  --heading-tracking: 0.02em;
+
+  /* ---------- TYPE — HERO DISPLAY ---------- */
+  --hero-display-size:   clamp(2.65rem, 6.90vw, 6.35rem);
+  --hero-display-weight: 300;
+  --hero-display-line:   1.07;
+
+  /* ---------- TYPE — BODY ---------- */
+  --body-line:       1.80;
+  --body-color:      var(--fg-2);
+
+  /* ---------- TYPE — LINKS / CTAs ---------- */
+  --link-size:       0.76rem;
+  --link-tracking:   0.20em;
+  --link-weight:     400;
+
+  --btn-size:        0.90rem;
+  --btn-tracking:    0.10em;
+  --btn-weight:      500;
+  --btn-pad-y:       1rem;
+  --btn-pad-x:       2rem;
+
+  /* ---------- MOTION ---------- */
+  --ease-smooth:     cubic-bezier(0.25, 0.46, 0.45, 0.94); /* hero fades */
+  --ease-material:   cubic-bezier(0.4, 0, 0.2, 1);         /* nav, dropdowns */
+  --dur-fast:        0.20s;
+  --dur-base:        0.30s;
+  --dur-slow:        0.80s;
+}
+
+/* ============================================================
+   SEMANTIC ELEMENT DEFAULTS
+   ============================================================ */
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  background: var(--bg-1);
+  color: var(--fg-1);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: var(--body-line);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-weight: var(--heading-weight);
+  line-height: var(--heading-line);
+  letter-spacing: var(--heading-tracking);
+  color: var(--gs-cream-2);
+}
+
+h1 {
+  font-size: var(--h1-size);
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+}
+h2 {
+  font-size: var(--h2-size);
+  margin-bottom: 1.5rem;
+}
+h3 {
+  font-size: var(--h3-size);
+  font-weight: 600;
+}
+
+p {
+  font-size: var(--text-body);
+  line-height: 1.8;
+  color: var(--body-color);
+  margin-bottom: 1.25rem;
+}
+
+a {
+  color: var(--fg-link);
+  text-decoration: none;
+  transition: color var(--dur-base) var(--ease-material);
+}
+a:hover { color: var(--gs-gold-hover); }
+
+/* Reusable utility: the gold eyebrow that sits above every section heading */
+.eyebrow,
+.section-label {
+  display: block;
+  font-size: var(--eyebrow-size);
+  font-weight: var(--eyebrow-weight);
+  letter-spacing: var(--eyebrow-tracking);
+  color: var(--eyebrow-color);
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+/* Hero display (the big thin 300-weight headline with italic/green accents) */
+.hero-display {
+  font-family: var(--font-sans);
+  font-size: var(--hero-display-size);
+  font-weight: var(--hero-display-weight);
+  line-height: var(--hero-display-line);
+  color: var(--gs-hero-head);
+  letter-spacing: 0;
+}
+.hero-display em  { font-style: italic; color: var(--gs-gold-bright); font-weight: 300; }
+.hero-display strong { font-weight: 600; color: var(--gs-green); }
+
+/* Uppercase letterspaced CTA text (Discover Our Story, View Collections) */
+.link-tracked {
+  font-size: var(--link-size);
+  letter-spacing: var(--link-tracking);
+  text-transform: uppercase;
+  font-weight: var(--link-weight);
+  color: var(--gs-hero-link);
+}
+
+code, pre, kbd {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
